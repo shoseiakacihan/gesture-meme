@@ -1,4 +1,4 @@
-import {stickers, PoseTracker, handPose} from './poses.mjs';
+import {stickers, PoseTracker, handPose, hasTongueColor} from './poses.mjs';
 
 const byId = id => document.getElementById(id);
 const camera = byId('preview');
@@ -18,6 +18,7 @@ const CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
 const MODELS = 'https://storage.googleapis.com/mediapipe-models';
 let pose = 'idle', isAuto = true, stream = null, modelPromise = null;
 let requestId = 0, animationId = 0;
+let mouthContext;
 
 function announce(message) { byId('announcement').textContent = message; }
 
@@ -137,6 +138,24 @@ function stopCamera(message = 'Your camera stays on this device.', state = 'Off'
   tracker.reset();
 }
 
+function tongueVisible(points) {
+  const px = i => ({x: points[i].x * camera.videoWidth, y: points[i].y * camera.videoHeight});
+  const a = px(61), b = px(291), upper = px(13), lower = px(14);
+  const width = Math.max(1, Math.hypot(a.x-b.x, a.y-b.y));
+  const gap = lower.y-upper.y;
+  if (gap < width*.24 || gap < 4 || lower.x < 0 || lower.y > camera.videoHeight) return false;
+  if (!mouthContext) {
+    const sample = document.createElement('canvas');
+    sample.width = 24;
+    sample.height = 16;
+    mouthContext = sample.getContext('2d', {willReadFrequently: true});
+  }
+  if (!mouthContext) return false;
+  mouthContext.drawImage(camera, (upper.x+lower.x)/2-width*.37, upper.y+gap*.36,
+    width*.74, gap*.55, 0, 0, 24, 16);
+  return hasTongueColor(mouthContext.getImageData(0,0,24,16).data, 24, 16);
+}
+
 function trackFrames(models, version) {
   let lastVideoTime = -1, lastRun = -Infinity, lastCount = '';
   function tick(now) {
@@ -150,7 +169,7 @@ function trackFrames(models, version) {
         const points = result => result.map(p => ({x: (1-p.x)*width, y: p.y*height}));
         const f = models.face.detectForVideo(camera, now).faceLandmarks[0];
         const hands = models.hands.detectForVideo(camera, now).landmarks.map(p => handPose(points(p)));
-        const key = tracker.update(f ? points(f) : null, hands, now);
+        const key = tracker.update(f ? points(f) : null, hands, now, f ? tongueVisible(f) : false);
         const status = `Face ${f ? 1 : 0} · Hands ${hands.length}`;
         if (lastCount !== status) count.textContent = lastCount = status;
         if (isAuto) {

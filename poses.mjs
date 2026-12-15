@@ -15,6 +15,8 @@ export const stickers = [
   ['blue_idle', '14-mavi-sakin', 'Blue mood'],
   ['blue_cry', '15-mavi-aglama', 'Sobbing'],
   ['finger_lips', '16-yukari-bakis', 'Finger to lips'],
+  ['tongue', '17-dil-cikarma', 'Tongue out'],
+  ['thinking', '18-dusunme', 'Thinking'],
 ];
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -41,6 +43,24 @@ export function handPose(p) {
   };
 }
 
+export function hasTongueColor(data, width, height) {
+  let pink = 0, center = 0, dark = 0, sides = 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const i = (y*width+x)*4;
+      const [r,g,b] = [data[i],data[i+1],data[i+2]];
+      if (x >= width*.30 && x < width*.70) {
+        center++;
+        if (r > 83 && r-g > 22 && r-b > 7 && b >= g*.71 && r-g > r*.17) pink++;
+      } else {
+        sides++;
+        if (Math.max(r,g,b) < 92) dark++;
+      }
+    }
+  }
+  return pink >= center*.30 && dark >= sides*.12;
+}
+
 export class PoseTracker {
   reset() {
     this.pose = 'idle';
@@ -52,8 +72,8 @@ export class PoseTracker {
 
   constructor() { this.reset(); }
 
-  update(face, hands, now) {
-    const wanted = this.detect(face, hands, now);
+  update(face, hands, now, tongue = false) {
+    const wanted = this.detect(face, hands, now, tongue);
     if (wanted !== this.candidate) {
       this.candidate = wanted;
       this.changedAt = now;
@@ -62,7 +82,7 @@ export class PoseTracker {
     return this.pose;
   }
 
-  detect(p, hands, now) {
+  detect(p, hands, now, tongue = false) {
     const thumb = hands.some(hand => hand.thumb);
     if (!p) {
       this.sadSince = null;
@@ -86,6 +106,14 @@ export class PoseTracker {
     const brows = [[63, 105, 66], [296, 334, 293]].map((ids, i) => dist(mean(p, ids), eyes[i]) / span);
     const high = hands.filter(h => Math.abs(h.center.x - p[1].x) > .47 * span && h.center.y < mouth.y - .12 * span);
     const bothSides = high.length === 2 && (high[0].center.x - p[1].x) * (high[1].center.x - p[1].x) < 0;
+    if (hands.length === 2 && hands.every(h => h.fingertips)) {
+      const [left,right] = hands;
+      const a = left.fingertips[1], b = right.fingertips[1];
+      const nearFace = dist(mid(a,b), mouth) < .55*span;
+      const separatePalms = dist(left.center,right.center) > .48*span
+        && (left.center.x-mouth.x)*(right.center.x-mouth.x) < 0;
+      if (nearFace && separatePalms && dist(a,b) < .23*span) return 'thinking';
+    }
     if (hands.some(hand => {
       if (hand.open || !hand.fingertips || dist(hand.center, mouth) < .19 * span) return false;
       const tips = hand.fingertips.map(tip => dist(tip, mouth)).sort((a,b) => a-b);
@@ -96,6 +124,7 @@ export class PoseTracker {
     if (bothSides && high.every(h => Math.min(...eyes.map(e => dist(e, h.center))) < .55 * span)) return 'headphones';
     if (hands.some(h => h.open && dist(h.center, mouth) < .48 * span)) return 'mask';
     if (jaw > .22 && hands.some(h => h.fist && h.center.y > mouth.y && dist(h.center, mouth) < .67 * span)) return 'sick';
+    if (tongue && jaw > .24) return 'tongue';
     if (Math.max(...openEyes) < .19 && jaw > .42 && !happy) {
       this.blueUntil = now + 850;
       return 'blue_cry';
