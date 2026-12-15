@@ -4,18 +4,6 @@ const profiles = {
   low: {edges: [288, 256, 224, 192], face: 108, hands: 143, limit: 15},
 };
 
-export function cameraConstraints(mobile) {
-  return {
-    audio: false,
-    video: {
-      width: {ideal: mobile ? 480 : 640},
-      height: {ideal: mobile ? 360 : 480},
-      frameRate: {ideal: mobile ? 24 : 30, max: 30},
-      facingMode: {ideal: 'user'},
-    },
-  };
-}
-
 export class TrackingBudget {
   constructor(mobile, lowPower = false) {
     this.configure(mobile, lowPower);

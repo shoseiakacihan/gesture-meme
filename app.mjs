@@ -1,8 +1,10 @@
 import {stickers, PoseTracker, handPose, hasTongueColor} from './poses.mjs';
-import {TrackingBudget, cameraConstraints} from './tracking-budget.mjs';
+import {TrackingBudget} from './tracking-budget.mjs';
+import {fitPreview, openCamera} from './camera-preview.mjs';
 
 const byId = id => document.getElementById(id);
 const camera = byId('preview');
+const cameraStage = byId('camera-stage');
 const avatar = byId('avatar');
 const stage = byId('stage');
 const start = byId('start');
@@ -21,11 +23,19 @@ const CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
 const MODELS = 'https://storage.googleapis.com/mediapipe-models';
 let pose = 'smile', isAuto = true, stream = null, modelPromise = null;
 let requestId = 0, frameCallback = null, models = null, frameContext = null;
+let mirrored = true;
 const budget = new TrackingBudget(mobile);
 let lastVideoTime = -1, rawFace = null, trackedFace = null, hands = [], tongue = false;
 let mouthContext;
 
 function announce(message) { byId('announcement').textContent = message; }
+
+function layoutPreview() {
+  const fit = fitPreview(cameraStage.clientWidth, cameraStage.clientHeight, camera.videoWidth, camera.videoHeight);
+  if (!fit) return;
+  camera.style.setProperty('--preview-width', `${fit.width}px`);
+  camera.style.setProperty('--preview-height', `${fit.height}px`);
+}
 
 function select(key, force = false) {
   if (key === pose && !force) return;
@@ -132,6 +142,8 @@ function stopCamera(message = 'Your camera stays on this device.', state = 'Off'
   camera.pause();
   camera.srcObject = null;
   camera.hidden = true;
+  camera.style.removeProperty('--preview-width');
+  camera.style.removeProperty('--preview-height');
   idle.hidden = false;
   start.disabled = false;
   start.textContent = 'Start camera';
@@ -228,7 +240,7 @@ function inferFrame(kind, now) {
     sample.height = sh;
   }
   frameContext.drawImage(camera, 0, 0, sw, sh);
-  const points = result => result.map(p => ({x: (1-p.x)*width, y: p.y*height}));
+  const points = result => result.map(p => ({x: (mirrored ? 1-p.x : p.x)*width, y: p.y*height}));
   if (kind === 'face') {
     rawFace = models.face.detectForVideo(sample, now).faceLandmarks[0] ?? null;
     trackedFace = rawFace ? points(rawFace) : null;
@@ -241,7 +253,8 @@ function inferFrame(kind, now) {
   const status = `Face ${trackedFace ? 1 : 0} · Hands ${hands.length}`;
   if (count.textContent !== status) count.textContent = status;
   if (kind === 'face') {
-    avatar.style.setProperty('--x', rawFace ? `${(0.5-rawFace[1].x)*(mobile ? 38 : 67)}px` : '0px');
+    const displayX = rawFace ? (mirrored ? 1-rawFace[1].x : rawFace[1].x) : .5;
+    avatar.style.setProperty('--x', `${(displayX-.5)*(mobile ? 38 : 67)}px`);
     avatar.style.setProperty('--y', rawFace ? `${(rawFace[1].y-0.48)*(mobile ? 29 : 42)}px` : '0px');
   }
 }
@@ -285,14 +298,19 @@ start.addEventListener('click', async () => {
   stop.hidden = false;
   let granted = false;
   try {
-    const available = await navigator.mediaDevices.getUserMedia(cameraConstraints(mobile));
+    const available = await openCamera(navigator.mediaDevices, mobile);
     if (version !== requestId) {
       available.getTracks().forEach(track => track.stop());
       return;
     }
     stream = available;
     granted = true;
-    stream.getVideoTracks()[0].addEventListener('ended', () => {
+    const videoTrack = stream.getVideoTracks()[0];
+    const rear = videoTrack.getSettings?.().facingMode === 'environment';
+    mirrored = !rear;
+    camera.classList.toggle('rear-camera', rear);
+    camera.setAttribute('aria-label', rear ? 'Rear camera preview' : 'Mirrored camera preview');
+    videoTrack.addEventListener('ended', () => {
       if (version === requestId) stopCamera('The device stopped sharing the camera.');
     });
     start.textContent = 'Loading tracking…';
@@ -301,6 +319,7 @@ start.addEventListener('click', async () => {
     camera.hidden = false;
     await camera.play();
     if (version !== requestId) return;
+    layoutPreview();
     modelPromise ??= initModels().catch(error => { modelPromise = null; throw error; });
     const loaded = await modelPromise;
     if (version !== requestId) return;
@@ -320,6 +339,13 @@ start.addEventListener('click', async () => {
   }
 });
 stop.addEventListener('click', () => stopCamera());
+camera.addEventListener('loadedmetadata', layoutPreview);
+camera.addEventListener('resize', () => {
+  layoutPreview();
+  if (models) syncTracking();
+});
+if (typeof ResizeObserver === 'function') new ResizeObserver(layoutPreview).observe(cameraStage);
+else window.addEventListener('resize', layoutPreview);
 quality.addEventListener('change', () => {
   budget.configure(mobile, quality.value === 'low');
   syncTracking();

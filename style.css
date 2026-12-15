@@ -66,9 +66,12 @@ h1 span { color: var(--accent); }
   background-size: 16px 16px;
 }
 .camera-stage video {
-  grid-area: 1 / 1; width: 100%; height: 100%; min-height: 0; min-width: 0;
-  object-fit: contain; background: #141513; transform: scaleX(-1);
+  position: absolute; top: 50%; left: 50%;
+  width: var(--preview-width, 100%); height: var(--preview-height, 100%);
+  object-fit: contain; object-position: center; background: #141513;
+  transform: translate(-50%, -50%) scaleX(-1);
 }
+.camera-stage video.rear-camera { transform: translate(-50%, -50%); }
 .camera-idle { width: min(100% - 2rem, 330px); text-align: center; display: grid; justify-items: center; gap: .85rem; }
 .camera-stage .camera-idle { grid-area: 1 / 1; z-index: 1; }
 .camera-stage video:not([hidden]) + .camera-idle {
