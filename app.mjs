@@ -1,4 +1,5 @@
 import {stickers, PoseTracker, handPose, hasTongueColor} from './poses.mjs';
+import {TrackingBudget, cameraConstraints} from './tracking-budget.mjs';
 
 const byId = id => document.getElementById(id);
 const camera = byId('preview');
@@ -11,13 +12,17 @@ const badge = byId('track-status');
 const count = byId('camera-count');
 const info = byId('camera-status');
 const idle = byId('camera-idle');
+const quality = byId('quality');
+const mobile = matchMedia('(any-pointer: coarse) and (max-width: 960px)').matches;
 const poses = new Map(stickers.map(([key, file, label]) => [key, {url: `assets/${file}.png`, label}]));
 const thumbnailButtons = new Map();
 const tracker = new PoseTracker();
 const CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
 const MODELS = 'https://storage.googleapis.com/mediapipe-models';
 let pose = 'smile', isAuto = true, stream = null, modelPromise = null;
-let requestId = 0, animationId = 0;
+let requestId = 0, frameCallback = null, models = null, frameContext = null;
+const budget = new TrackingBudget(mobile);
+let lastVideoTime = -1, rawFace = null, trackedFace = null, hands = [], tongue = false;
 let mouthContext;
 
 function announce(message) { byId('announcement').textContent = message; }
@@ -43,6 +48,7 @@ function useAuto(on) {
     avatar.style.removeProperty('--x');
     avatar.style.removeProperty('--y');
   }
+  syncTracking();
 }
 
 for (const [key, {url, label}] of poses) {
@@ -93,7 +99,7 @@ window.addEventListener('keydown', event => {
   }
 });
 
-async function initModels() {
+async function initModels(preferred = 'GPU') {
   const {FilesetResolver, FaceLandmarker, HandLandmarker} = await import(CDN + '/vision_bundle.mjs');
   const wasm = await FilesetResolver.forVisionTasks(CDN + '/wasm');
   const modelPath = key => `${MODELS}/${key}/${key}/float16/1/${key}.task`;
@@ -105,22 +111,22 @@ async function initModels() {
       const hands = await HandLandmarker.createFromOptions(wasm, {
         baseOptions: {modelAssetPath: modelPath('hand_landmarker'), delegate}, runningMode: 'VIDEO', numHands: 2,
       });
-      return {face, hands};
+      return {face, hands, delegate};
     } catch (error) {
       face.close();
       throw error;
     }
   };
-  try {
-    return await create('GPU');
-  } catch {
-    return await create('CPU');
-  }
+  if (preferred === 'CPU') return create('CPU');
+  try { return await create(preferred); }
+  catch { return create('CPU'); }
 }
 
 function stopCamera(message = 'Your camera stays on this device.', state = 'Off') {
   requestId++;
-  window.cancelAnimationFrame(animationId);
+  cancelFrame();
+  models = null;
+  resetTracking();
   stream?.getTracks().forEach(track => track.stop());
   stream = null;
   camera.pause();
@@ -135,7 +141,7 @@ function stopCamera(message = 'Your camera stays on this device.', state = 'Off'
   info.textContent = message;
   avatar.style.removeProperty('--x');
   avatar.style.removeProperty('--y');
-  tracker.reset();
+  if (isAuto) select(tracker.pose);
 }
 
 function tongueVisible(points) {
@@ -156,39 +162,115 @@ function tongueVisible(points) {
   return hasTongueColor(mouthContext.getImageData(0,0,24,16).data, 24, 16);
 }
 
-function trackFrames(models, version) {
-  let lastVideoTime = -1, lastRun = -Infinity, lastCount = '';
-  function tick(now) {
-    if (version !== requestId || !stream) return;
-    if (now - lastRun >= 60 && camera.readyState >= 2 && camera.currentTime !== lastVideoTime) {
-      lastVideoTime = camera.currentTime;
-      lastRun = now;
-      try {
-        const width = camera.videoWidth;
-        const height = camera.videoHeight;
-        const points = result => result.map(p => ({x: (1-p.x)*width, y: p.y*height}));
-        const f = models.face.detectForVideo(camera, now).faceLandmarks[0];
-        const hands = models.hands.detectForVideo(camera, now).landmarks.map(p => handPose(points(p)));
-        const key = tracker.update(f ? points(f) : null, hands, now, f ? tongueVisible(f) : false);
-        const status = `Face ${f ? 1 : 0} · Hands ${hands.length}`;
-        if (lastCount !== status) count.textContent = lastCount = status;
-        if (isAuto) {
-          select(key);
-          avatar.style.setProperty('--x', f ? `${(0.5-f[1].x)*67}px` : '0px');
-          avatar.style.setProperty('--y', f ? `${(f[1].y-0.48)*42}px` : '0px');
-        }
-      } catch (error) {
-        console.error('Gesture tracking failed:', error);
-        modelPromise = null;
-        models.face.close();
-        models.hands.close();
-        stopCamera('Tracking stopped. Try restarting the camera, or pick a sticker below.', 'Unavailable');
-        return;
-      }
+function resetTracking() {
+  lastVideoTime = -1;
+  rawFace = trackedFace = null;
+  hands = [];
+  tongue = false;
+  budget.resetFrameTimes();
+  tracker.reset();
+}
+
+function cancelFrame() {
+  if (!frameCallback) return;
+  if (frameCallback.video) camera.cancelVideoFrameCallback?.(frameCallback.id);
+  else window.cancelAnimationFrame(frameCallback.id);
+  frameCallback = null;
+}
+
+function scheduleFrame() {
+  if (frameCallback || !models || !stream || !isAuto || document.hidden) return;
+  const version = requestId;
+  const video = typeof camera.requestVideoFrameCallback === 'function';
+  const callback = (now, metadata) => {
+    if (version !== requestId) return;
+    frameCallback = null;
+    if (!models || !stream || !isAuto || document.hidden) return;
+    const videoTime = metadata?.mediaTime ?? camera.currentTime;
+    const kind = budget.next(now);
+    if (kind && camera.readyState >= 2 && videoTime !== lastVideoTime) {
+      lastVideoTime = videoTime;
+      try { inferFrame(kind, now); }
+      catch (error) { recoverTracking(error, version); return; }
     }
-    animationId = window.requestAnimationFrame(tick);
+    scheduleFrame();
+  };
+  frameCallback = {video, id: video ? camera.requestVideoFrameCallback(callback)
+                                    : window.requestAnimationFrame(callback)};
+}
+
+function syncTracking() {
+  cancelFrame();
+  resetTracking();
+  if (!stream || !models) return;
+  if (!isAuto) {
+    count.textContent = 'Tracking paused';
+    return;
   }
-  animationId = window.requestAnimationFrame(tick);
+  if (!document.hidden) {
+    if (camera.paused) camera.play().catch(() => {});
+    count.textContent = 'Looking for a face…';
+    scheduleFrame();
+  }
+}
+
+function inferFrame(kind, now) {
+  const started = performance.now();
+  const width = camera.videoWidth, height = camera.videoHeight;
+  if (!width || !height) return;
+  if (!frameContext) frameContext = document.createElement('canvas').getContext('2d', {alpha: false});
+  const sample = frameContext.canvas;
+  const scale = Math.min(1, budget.edge / Math.max(width, height));
+  const sw = Math.max(1, Math.round(width * scale));
+  const sh = Math.max(1, Math.round(height * scale));
+  if (sample.width !== sw || sample.height !== sh) {
+    sample.width = sw;
+    sample.height = sh;
+  }
+  frameContext.drawImage(camera, 0, 0, sw, sh);
+  const points = result => result.map(p => ({x: (1-p.x)*width, y: p.y*height}));
+  if (kind === 'face') {
+    rawFace = models.face.detectForVideo(sample, now).faceLandmarks[0] ?? null;
+    trackedFace = rawFace ? points(rawFace) : null;
+    tongue = rawFace ? tongueVisible(rawFace) : false;
+  } else {
+    hands = models.hands.detectForVideo(sample, now).landmarks.map(p => handPose(points(p)));
+  }
+  budget.record(kind, now, performance.now() - started);
+  select(tracker.update(trackedFace, hands, now, tongue));
+  const status = `Face ${trackedFace ? 1 : 0} · Hands ${hands.length}`;
+  if (count.textContent !== status) count.textContent = status;
+  if (kind === 'face') {
+    avatar.style.setProperty('--x', rawFace ? `${(0.5-rawFace[1].x)*(mobile ? 38 : 67)}px` : '0px');
+    avatar.style.setProperty('--y', rawFace ? `${(rawFace[1].y-0.48)*(mobile ? 29 : 42)}px` : '0px');
+  }
+}
+
+async function recoverTracking(error, version) {
+  console.error('Gesture tracking failed:', error);
+  const previous = models;
+  models = null;
+  modelPromise = null;
+  for (const model of [previous.face, previous.hands]) {
+    try { model.close(); } catch {}
+  }
+  if (previous.delegate === 'GPU') {
+    badge.textContent = 'Switching tracking…';
+    modelPromise = initModels('CPU').catch(error => { modelPromise = null; throw error; });
+    try {
+      const recovered = await modelPromise;
+      if (version !== requestId) return;
+      models = recovered;
+      badge.textContent = 'Live';
+      syncTracking();
+      return;
+    } catch (recoveryError) {
+      console.error('CPU tracking could not start:', recoveryError);
+    }
+  }
+  if (version === requestId) {
+    stopCamera('Tracking stopped. Try restarting the camera, or pick a sticker below.', 'Unavailable');
+  }
 }
 
 start.addEventListener('click', async () => {
@@ -203,10 +285,7 @@ start.addEventListener('click', async () => {
   stop.hidden = false;
   let granted = false;
   try {
-    const available = await navigator.mediaDevices.getUserMedia({
-      audio: false,
-      video: {width: {ideal: 640}, height: {ideal: 480}, facingMode: {ideal: 'user'}},
-    });
+    const available = await navigator.mediaDevices.getUserMedia(cameraConstraints(mobile));
     if (version !== requestId) {
       available.getTracks().forEach(track => track.stop());
       return;
@@ -219,15 +298,17 @@ start.addEventListener('click', async () => {
     start.textContent = 'Loading tracking…';
     info.textContent = 'The first load can take a moment.';
     camera.srcObject = stream;
-    await camera.play();
-    modelPromise ??= initModels().catch(error => { modelPromise = null; throw error; });
-    const models = await modelPromise;
-    if (version !== requestId) return;
-    idle.hidden = true;
     camera.hidden = false;
+    await camera.play();
+    if (version !== requestId) return;
+    modelPromise ??= initModels().catch(error => { modelPromise = null; throw error; });
+    const loaded = await modelPromise;
+    if (version !== requestId) return;
+    models = loaded;
+    idle.hidden = true;
     badge.textContent = 'Live';
-    count.textContent = 'Looking for a face…';
-    trackFrames(models, version);
+    budget.configure(mobile, quality.value === 'low');
+    syncTracking();
   } catch (error) {
     if (version !== requestId) return;
     console.error('Could not start tracking:', error);
@@ -239,4 +320,9 @@ start.addEventListener('click', async () => {
   }
 });
 stop.addEventListener('click', () => stopCamera());
+quality.addEventListener('change', () => {
+  budget.configure(mobile, quality.value === 'low');
+  syncTracking();
+});
+document.addEventListener('visibilitychange', syncTracking);
 window.addEventListener('pagehide', () => stopCamera());

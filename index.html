@@ -7,8 +7,8 @@
 <meta name="theme-color" content="#171816">
 <title>Gesture Meme</title>
 <link rel="icon" href="assets/05-gulumseme.png">
-<link rel="stylesheet" href="style.css">
-<script type="module" src="app.mjs"></script>
+<link rel="stylesheet" href="style.css?v=1.3">
+<script type="module" src="app.mjs?v=1.3"></script>
 </head>
 <body>
 <header class="top">
@@ -41,7 +41,14 @@
     <section id="camera-panel" class="panel" aria-labelledby="camera-title">
       <header class="panel-head">
         <h2 id="camera-title">Camera</h2>
-        <span id="track-status" class="track-status">Off</span>
+        <div class="camera-tools">
+          <span id="track-status" class="track-status">Off</span>
+          <label class="sr-only" for="quality">Tracking quality</label>
+          <select id="quality">
+            <option value="auto">Adaptive</option>
+            <option value="low">Low power</option>
+          </select>
+        </div>
       </header>
       <div class="camera-stage">
         <video id="preview" autoplay muted playsinline aria-label="Mirrored camera preview" hidden></video>

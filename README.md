@@ -6,4 +6,4 @@ Pick a sticker or start the camera to switch between 17 expressions. Bring one f
 
 The application is static and can be served over HTTPS or from localhost. MediaPipe model files load when the camera starts.
 
-
+On phones, tracking samples a reduced-resolution camera frame and schedules face and hand detection separately. Choose Low power to reduce tracking load further. The preview stays active in manual mode, while tracking pauses.
