@@ -1,0 +1,110 @@
+export const stickers = [
+  ['thumb', '01-basparmak', 'Thumbs-up'],
+  ['mask', '02-maskeli', 'Mask'],
+  ['stare', '03-donuk-bakis-sticker', 'Deadpan'],
+  ['sick', '04-kusma', 'Feeling sick'],
+  ['smile', '05-gulumseme', 'Big smile'],
+  ['rainbow', '06-gokkusagi', 'Rainbow'],
+  ['idle', '07-donuk-bakis-video', 'Blank stare'],
+  ['headphones', '08-kulaklik', 'Headphones'],
+  ['skeptical', '09-supheci-bakis', 'Side-eye'],
+  ['laugh', '10-kahkaha', 'Laughing'],
+  ['sad', '11-uzgun', 'Sad'],
+  ['cry', '12-aglama', 'Tears'],
+  ['unicorn', '13-tekboynuz', 'Unicorn'],
+  ['blue_idle', '14-mavi-sakin', 'Blue mood'],
+  ['blue_cry', '15-mavi-aglama', 'Sobbing'],
+  ['finger_lips', '16-yukari-bakis', 'Finger to lips'],
+];
+
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const mid = (a, b) => ({x: (a.x + b.x) / 2, y: (a.y + b.y) / 2});
+const mean = (p, ids) => ({
+  x: ids.reduce((sum, i) => sum + p[i].x, 0) / ids.length,
+  y: ids.reduce((sum, i) => sum + p[i].y, 0) / ids.length,
+});
+
+export function handPose(p) {
+  const size = Math.max(1, dist(p[0], p[9]));
+  const open = [[5, 6, 8], [9, 10, 12], [13, 14, 16], [17, 18, 20]].map(([a, b, c]) => {
+    const dot = (p[b].x - p[a].x) * (p[c].x - p[b].x) + (p[b].y - p[a].y) * (p[c].y - p[b].y);
+    return dot > .48 * dist(p[a], p[b]) * dist(p[b], p[c]) && dist(p[a], p[c]) > .45 * size;
+  });
+  const fist = !open.some(Boolean);
+  return {
+    center: mid(p[0], p[9]),
+    fist,
+    open: open.filter(Boolean).length >= 3,
+    thumb: fist && p[4].y < p[2].y - .26 * size && dist(p[4], p[9]) > .65 * size,
+    pointer: open[0] && !open.slice(1).some(Boolean) && p[8].y < p[5].y - .36 * size,
+    fingertips: [4, 8, 12, 16, 20].map(i => p[i]),
+  };
+}
+
+export class PoseTracker {
+  reset() {
+    this.pose = 'idle';
+    this.candidate = 'idle';
+    this.changedAt = -Infinity;
+    this.sadSince = null;
+    this.blueUntil = 0;
+  }
+
+  constructor() { this.reset(); }
+
+  update(face, hands, now) {
+    const wanted = this.detect(face, hands, now);
+    if (wanted !== this.candidate) {
+      this.candidate = wanted;
+      this.changedAt = now;
+    }
+    if (now - this.changedAt >= (wanted === 'idle' ? 230 : 130)) this.pose = wanted;
+    return this.pose;
+  }
+
+  detect(p, hands, now) {
+    const thumb = hands.some(hand => hand.thumb);
+    if (!p) {
+      this.sadSince = null;
+      return thumb ? 'thumb' : 'idle';
+    }
+    const span = Math.max(1, dist(p[33], p[263]));
+    const mouth = mid(p[13], p[14]);
+    const mouthWidth = Math.max(1, dist(p[61], p[291]));
+    const jaw = dist(p[13], p[14]) / mouthWidth;
+    const corners = mid(p[61], p[291]);
+    const tilt = (p[263].y - p[33].y) / (p[263].x - p[33].x || 1);
+    const smile = (mouth.y - corners.y - tilt * (mouth.x - corners.x)) / mouthWidth;
+    const happy = smile > .065 && mouthWidth / span > .44;
+    const sad = smile < -.055 && jaw < .38;
+    this.sadSince = sad ? (this.sadSince ?? now) : null;
+
+    if (thumb) return 'thumb';
+    const eyes = [mid(p[33], p[133]), mid(p[362], p[263])];
+    const openEyes = [[33, 133, 159, 145], [362, 263, 386, 374]].map(([a, b, c, d]) =>
+      dist(p[c], p[d]) / Math.max(1, dist(p[a], p[b])));
+    const brows = [[63, 105, 66], [296, 334, 293]].map((ids, i) => dist(mean(p, ids), eyes[i]) / span);
+    const high = hands.filter(h => Math.abs(h.center.x - p[1].x) > .47 * span && h.center.y < mouth.y - .12 * span);
+    const bothSides = high.length === 2 && (high[0].center.x - p[1].x) * (high[1].center.x - p[1].x) < 0;
+    if (hands.some(hand => {
+      if (hand.open || !hand.fingertips || dist(hand.center, mouth) < .19 * span) return false;
+      const tips = hand.fingertips.map(tip => dist(tip, mouth)).sort((a,b) => a-b);
+      return tips[0] < .18 * span && tips[1] > .27 * span;
+    })) return 'finger_lips';
+    if (bothSides && happy && high.every(h => h.open)) return 'rainbow';
+    if (happy && jaw > .26 && hands.some(h => h.pointer)) return 'unicorn';
+    if (bothSides && high.every(h => Math.min(...eyes.map(e => dist(e, h.center))) < .55 * span)) return 'headphones';
+    if (hands.some(h => h.open && dist(h.center, mouth) < .48 * span)) return 'mask';
+    if (jaw > .22 && hands.some(h => h.fist && h.center.y > mouth.y && dist(h.center, mouth) < .67 * span)) return 'sick';
+    if (Math.max(...openEyes) < .19 && jaw > .42 && !happy) {
+      this.blueUntil = now + 850;
+      return 'blue_cry';
+    }
+    if (this.blueUntil > now) return this.pose === 'blue_cry' && jaw >= .32 ? 'blue_cry' : 'blue_idle';
+    if (sad) return now - this.sadSince > 650 ? 'cry' : 'sad';
+    if (happy) return jaw > .3 ? 'laugh' : 'smile';
+    if (Math.abs(brows[0] - brows[1]) > .055 && jaw < .27) return 'skeptical';
+    if (Math.min(...openEyes) > .29 && Math.min(...brows) > .16 && jaw < .18) return 'stare';
+    return 'idle';
+  }
+}

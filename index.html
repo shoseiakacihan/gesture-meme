@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A tiny hamster that reacts to your face and hands. Play in your browser with your camera or pick any of 16 stickers.">
+<meta name="theme-color" content="#171816">
+<title>Gesture Meme</title>
+<link rel="icon" href="assets/05-gulumseme.png">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.mjs"></script>
+</head>
+<body>
+<header class="top">
+  <div class="shell top-inner">
+    <div class="brand"><img src="assets/05-gulumseme.png" width="36" height="36" alt="">Gesture Meme</div>
+    <button id="share" class="quiet" type="button">Copy link</button>
+  </div>
+</header>
+<main class="shell">
+  <section class="intro">
+    <h1>Make the hamster move<span>.</span></h1>
+    <p>Give it a thumbs-up, pull a face, or pick a sticker below.</p>
+  </section>
+
+  <div class="studio">
+    <section class="panel" aria-labelledby="hamster-title">
+      <header class="panel-head">
+        <h2 id="hamster-title">Hamster</h2>
+        <button id="auto" class="mode" type="button" aria-pressed="true">Auto</button>
+      </header>
+      <div id="stage" class="stage">
+        <img id="avatar" src="assets/07-donuk-bakis-video.png" alt="Blank stare" draggable="false">
+      </div>
+      <footer class="panel-foot">
+        <output id="pose" aria-live="polite">Blank stare</output>
+        <a id="save" href="assets/07-donuk-bakis-video.png" download>Save PNG</a>
+      </footer>
+    </section>
+
+    <section id="camera-panel" class="panel" aria-labelledby="camera-title">
+      <header class="panel-head">
+        <h2 id="camera-title">Camera</h2>
+        <span id="track-status" class="track-status">Off</span>
+      </header>
+      <div class="camera-stage">
+        <video id="preview" autoplay muted playsinline aria-label="Mirrored camera preview" hidden></video>
+        <div id="camera-idle" class="camera-idle">
+          <svg width="38" height="30" viewBox="0 0 38 30" fill="none" aria-hidden="true">
+            <rect x="1.5" y="4" width="24" height="22" rx="5" stroke="currentColor" stroke-width="2"/>
+            <path d="M26 12l8-5a1 1 0 0 1 1.5.9v14a1 1 0 0 1-1.5.9l-8-5" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+          <button id="start" class="primary" type="button">Start camera</button>
+          <p id="camera-status" role="status">Your camera stays on this device.</p>
+        </div>
+      </div>
+      <footer class="panel-foot">
+        <output id="camera-count" aria-live="off">Camera off</output>
+        <button id="stop" class="text-button" type="button" hidden>Stop camera</button>
+      </footer>
+    </section>
+  </div>
+
+  <section class="collection" aria-labelledby="stickers-title">
+    <div class="section-head">
+      <h2 id="stickers-title">Stickers</h2>
+      <button id="guide-button" class="quiet" type="button" aria-expanded="false" aria-controls="guide">Gesture guide</button>
+    </div>
+    <div id="guide" class="guide" hidden>
+      <dl>
+        <div><dt>Thumbs-up</dt><dd>Raise one thumb with your fingers closed.</dd></div>
+        <div><dt>Mask</dt><dd>Bring an open palm near your mouth.</dd></div>
+        <div><dt>Headphones</dt><dd>Hold both hands next to your temples.</dd></div>
+        <div><dt>Rainbow</dt><dd>Smile and raise both open hands.</dd></div>
+        <div><dt>Unicorn</dt><dd>Laugh and point one finger up.</dd></div>
+        <div><dt>Sad and crying</dt><dd>Turn down the corners of your mouth and hold it.</dd></div>
+        <div><dt>Finger to lips</dt><dd>Bring one fingertip close to your lips. Keep your other fingertips away.</dd></div>
+      </dl>
+    </div>
+    <div id="stickers" class="stickers"></div>
+  </section>
+  <p id="announcement" role="status" class="sr-only"></p>
+</main>
+</body>
+</html>
