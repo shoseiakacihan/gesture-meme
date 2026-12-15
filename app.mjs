@@ -16,7 +16,7 @@ const thumbnailButtons = new Map();
 const tracker = new PoseTracker();
 const CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
 const MODELS = 'https://storage.googleapis.com/mediapipe-models';
-let pose = 'idle', isAuto = true, stream = null, modelPromise = null;
+let pose = 'smile', isAuto = true, stream = null, modelPromise = null;
 let requestId = 0, animationId = 0;
 let mouthContext;
 

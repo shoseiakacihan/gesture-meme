@@ -5,7 +5,6 @@ export const stickers = [
   ['sick', '04-kusma', 'Feeling sick'],
   ['smile', '05-gulumseme', 'Big smile'],
   ['rainbow', '06-gokkusagi', 'Rainbow'],
-  ['idle', '07-donuk-bakis-video', 'Blank stare'],
   ['headphones', '08-kulaklik', 'Headphones'],
   ['skeptical', '09-supheci-bakis', 'Side-eye'],
   ['laugh', '10-kahkaha', 'Laughing'],
@@ -63,8 +62,8 @@ export function hasTongueColor(data, width, height) {
 
 export class PoseTracker {
   reset() {
-    this.pose = 'idle';
-    this.candidate = 'idle';
+    this.pose = 'smile';
+    this.candidate = 'smile';
     this.changedAt = -Infinity;
     this.sadSince = null;
     this.blueUntil = 0;
@@ -78,7 +77,7 @@ export class PoseTracker {
       this.candidate = wanted;
       this.changedAt = now;
     }
-    if (now - this.changedAt >= (wanted === 'idle' ? 230 : 130)) this.pose = wanted;
+    if (now - this.changedAt >= (wanted === 'smile' ? 230 : 130)) this.pose = wanted;
     return this.pose;
   }
 
@@ -86,7 +85,7 @@ export class PoseTracker {
     const thumb = hands.some(hand => hand.thumb);
     if (!p) {
       this.sadSince = null;
-      return thumb ? 'thumb' : 'idle';
+      return thumb ? 'thumb' : 'smile';
     }
     const span = Math.max(1, dist(p[33], p[263]));
     const mouth = mid(p[13], p[14]);
@@ -134,6 +133,6 @@ export class PoseTracker {
     if (happy) return jaw > .3 ? 'laugh' : 'smile';
     if (Math.abs(brows[0] - brows[1]) > .055 && jaw < .27) return 'skeptical';
     if (Math.min(...openEyes) > .29 && Math.min(...brows) > .16 && jaw < .18) return 'stare';
-    return 'idle';
+    return 'smile';
   }
 }
