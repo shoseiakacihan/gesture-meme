@@ -32,14 +32,38 @@ export function handPose(p) {
     return dot > .48 * dist(p[a], p[b]) * dist(p[b], p[c]) && dist(p[a], p[c]) > .45 * size;
   });
   const fist = !open.some(Boolean);
+  const indexUp = open[0] && p[8].y < p[5].y - .36 * size;
   return {
     center: mid(p[0], p[9]),
+    size,
     fist,
     open: open.filter(Boolean).length >= 3,
     thumb: fist && p[4].y < p[2].y - .26 * size && dist(p[4], p[9]) > .65 * size,
-    pointer: open[0] && !open.slice(1).some(Boolean) && p[8].y < p[5].y - .36 * size,
+    pointer: indexUp && !open.slice(1).some(Boolean),
+    peace: indexUp && open[1] && !open[2] && !open[3] && dist(p[8], p[12]) > .28 * size,
     fingertips: [4, 8, 12, 16, 20].map(i => p[i]),
   };
+}
+
+function combinedHandGesture(hands, mouth, span) {
+  if (hands.length !== 2 || !hands.every(h => h.fingertips && h.size)) return null;
+  const [left, right] = hands;
+  const scale = (left.size + right.size) * .5;
+  const palmGap = dist(left.center, right.center);
+  const [leftThumb, leftIndex, leftMiddle] = left.fingertips;
+  const [rightThumb, rightIndex, rightMiddle] = right.fingertips;
+  const indexGap = dist(leftIndex, rightIndex);
+  const thumbs = mid(leftThumb, rightThumb);
+  const indices = mid(leftIndex, rightIndex);
+  if (left.open && right.open && palmGap < .72 * scale && indexGap < .30 * scale
+      && dist(leftMiddle, rightMiddle) < .38 * scale
+      && leftIndex.y < left.center.y && rightIndex.y < right.center.y
+      && dist(indices, mouth) < .85 * span) return 'pray';
+  if (palmGap > .9 * scale && indexGap < .45 * scale && dist(leftThumb, rightThumb) < .40 * scale
+      && thumbs.y - indices.y > .36 * scale
+      && (left.center.x - thumbs.x) * (right.center.x - thumbs.x) < 0
+      && dist(mid(thumbs, indices), mouth) < 1.6 * span) return 'hand_heart';
+  return null;
 }
 
 export function hasTongueColor(data, width, height) {
@@ -83,9 +107,10 @@ export class PoseTracker {
 
   detect(p, hands, now, tongue = false) {
     const thumb = hands.some(hand => hand.thumb);
+    const peace = hands.some(hand => hand.peace);
     if (!p) {
       this.sadSince = null;
-      return thumb ? 'thumb' : 'smile';
+      return thumb ? 'thumb' : peace ? 'peace' : 'smile';
     }
     const span = Math.max(1, dist(p[33], p[263]));
     const mouth = mid(p[13], p[14]);
@@ -99,6 +124,9 @@ export class PoseTracker {
     this.sadSince = sad ? (this.sadSince ?? now) : null;
 
     if (thumb) return 'thumb';
+    const combined = combinedHandGesture(hands, mouth, span);
+    if (combined) return combined;
+    if (peace) return 'peace';
     const eyes = [mid(p[33], p[133]), mid(p[362], p[263])];
     const openEyes = [[33, 133, 159, 145], [362, 263, 386, 374]].map(([a, b, c, d]) =>
       dist(p[c], p[d]) / Math.max(1, dist(p[a], p[b])));
@@ -113,6 +141,10 @@ export class PoseTracker {
         && (left.center.x-mouth.x)*(right.center.x-mouth.x) < 0;
       if (nearFace && separatePalms && dist(a,b) < .23*span) return 'thinking';
     }
+    if (hands.some(hand => hand.pointer && hand.fingertips
+        && dist(hand.fingertips[1], mouth) < .29 * span
+        && hand.center.y - mouth.y > .26 * span
+        && Math.abs(hand.center.x - mouth.x) < .36 * span)) return 'shush_gif';
     if (hands.some(hand => {
       if (hand.open || !hand.fingertips || dist(hand.center, mouth) < .19 * span) return false;
       const tips = hand.fingertips.map(tip => dist(tip, mouth)).sort((a,b) => a-b);

@@ -1,4 +1,5 @@
-import {stickers, PoseTracker, handPose, hasTongueColor} from './poses.mjs';
+import {stickers, PoseTracker, handPose, hasTongueColor} from './poses.mjs?v=1.6';
+import {animations} from './animations.mjs';
 import {TrackingBudget} from './tracking-budget.mjs';
 import {fitPreview, openCamera} from './camera-preview.mjs';
 
@@ -16,7 +17,11 @@ const info = byId('camera-status');
 const idle = byId('camera-idle');
 const quality = byId('quality');
 const mobile = matchMedia('(any-pointer: coarse) and (max-width: 960px)').matches;
-const poses = new Map(stickers.map(([key, file, label]) => [key, {url: `assets/${file}.png`, label}]));
+const poses = new Map([
+  ...stickers.map(([key, file, label]) => [key, {url: `assets/${file}.png`, label}]),
+  ...animations.map(({key, ...entry}) => [key, entry]),
+]);
+const poseOrder = [...poses.keys()];
 const thumbnailButtons = new Map();
 const tracker = new PoseTracker();
 const CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
@@ -42,12 +47,23 @@ function layoutPreview() {
 
 function select(key, force = false) {
   if (key === pose && !force) return;
-  const {url, label} = poses.get(key);
+  const {url, label, source} = poses.get(key);
   pose = key;
   avatar.src = url;
   avatar.alt = label;
   byId('pose').textContent = label;
-  byId('save').href = url;
+  const save = byId('save');
+  save.href = source ?? url;
+  save.textContent = source ? 'View on Tenor' : 'Save PNG';
+  if (source) {
+    save.removeAttribute('download');
+    save.target = '_blank';
+    save.rel = 'noopener noreferrer';
+  } else {
+    save.setAttribute('download', '');
+    save.removeAttribute('target');
+    save.removeAttribute('rel');
+  }
   stage.dataset.mode = ['rainbow','unicorn'].includes(key) ? 'art' : 'paper';
   for (const [id, btn] of thumbnailButtons) btn.setAttribute('aria-pressed', String(id === key));
 }
@@ -64,17 +80,18 @@ function useAuto(on) {
   syncTracking();
 }
 
-for (const [key, {url, label}] of poses) {
+for (const [key, {url, label, source}] of poses) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'sticker';
   button.setAttribute('aria-pressed', String(key === pose));
   const image = new Image();
   image.alt = '';
+  image.loading = 'lazy';
   image.src = url;
   image.decoding = 'async';
   const title = document.createElement('span');
-  title.textContent = label;
+  title.textContent = source ? `${label} · GIF` : label;
   button.append(image, title);
   button.addEventListener('click', () => { useAuto(false); select(key); });
   thumbnailButtons.set(key, button);
@@ -105,10 +122,10 @@ window.addEventListener('keydown', event => {
   if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
   if (event.key.toLowerCase() === 'a') useAuto(true);
   if (['[', ']', ',', '.'].includes(event.key)) {
-    const index = stickers.findIndex(([key]) => key === pose);
+    const index = poseOrder.indexOf(pose);
     const step = ['[', ','].includes(event.key) ? -1 : 1;
     useAuto(false);
-    select(stickers[(index + step + stickers.length) % stickers.length][0]);
+    select(poseOrder[(index + step + poseOrder.length) % poseOrder.length]);
   }
 });
 
