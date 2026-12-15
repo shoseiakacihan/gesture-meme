@@ -23,9 +23,12 @@ const CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21';
 const MODELS = 'https://storage.googleapis.com/mediapipe-models';
 let pose = 'smile', isAuto = true, stream = null, modelPromise = null;
 let requestId = 0, frameCallback = null, models = null, frameContext = null;
+let useNativeFrames = false;
+const lastNativeFrame = {face: -Infinity, hands: -Infinity};
 let mirrored = true;
 const budget = new TrackingBudget(mobile);
-let lastVideoTime = -1, rawFace = null, trackedFace = null, hands = [], tongue = false;
+let lastVideoTime = -1, lastInferenceAt = -Infinity;
+let rawFace = null, trackedFace = null, hands = [], tongue = false;
 let mouthContext;
 
 function announce(message) { byId('announcement').textContent = message; }
@@ -51,7 +54,7 @@ function select(key, force = false) {
 
 function useAuto(on) {
   isAuto = on;
-  auto.textContent = on ? 'Auto' : 'Manual';
+  auto.textContent = on ? 'Auto' : 'Resume auto';
   auto.setAttribute('aria-pressed', String(on));
   if (on) select(tracker.pose);
   if (!on) {
@@ -116,10 +119,12 @@ async function initModels(preferred = 'GPU') {
   const create = async delegate => {
     const face = await FaceLandmarker.createFromOptions(wasm, {
       baseOptions: {modelAssetPath: modelPath('face_landmarker'), delegate}, runningMode: 'VIDEO', numFaces: 1,
+      minFaceDetectionConfidence: .45, minFacePresenceConfidence: .45, minTrackingConfidence: .45,
     });
     try {
       const hands = await HandLandmarker.createFromOptions(wasm, {
         baseOptions: {modelAssetPath: modelPath('hand_landmarker'), delegate}, runningMode: 'VIDEO', numHands: 2,
+        minHandDetectionConfidence: .45, minHandPresenceConfidence: .45, minTrackingConfidence: .45,
       });
       return {face, hands, delegate};
     } catch (error) {
@@ -176,6 +181,8 @@ function tongueVisible(points) {
 
 function resetTracking() {
   lastVideoTime = -1;
+  lastInferenceAt = -Infinity;
+  lastNativeFrame.face = lastNativeFrame.hands = -Infinity;
   rawFace = trackedFace = null;
   hands = [];
   tongue = false;
@@ -184,31 +191,30 @@ function resetTracking() {
 }
 
 function cancelFrame() {
-  if (!frameCallback) return;
-  if (frameCallback.video) camera.cancelVideoFrameCallback?.(frameCallback.id);
-  else window.cancelAnimationFrame(frameCallback.id);
+  if (frameCallback === null) return;
+  window.cancelAnimationFrame(frameCallback);
   frameCallback = null;
 }
 
 function scheduleFrame() {
-  if (frameCallback || !models || !stream || !isAuto || document.hidden) return;
+  if (frameCallback !== null || !models || !stream || !isAuto || document.hidden) return;
   const version = requestId;
-  const video = typeof camera.requestVideoFrameCallback === 'function';
-  const callback = (now, metadata) => {
+  frameCallback = window.requestAnimationFrame(now => {
     if (version !== requestId) return;
     frameCallback = null;
     if (!models || !stream || !isAuto || document.hidden) return;
-    const videoTime = metadata?.mediaTime ?? camera.currentTime;
+    const videoTime = camera.currentTime;
     const kind = budget.next(now);
-    if (kind && camera.readyState >= 2 && videoTime !== lastVideoTime) {
+    // Some live streams keep the reported media time unchanged while playing.
+    const shouldSample = videoTime !== lastVideoTime || now - lastInferenceAt >= 200;
+    if (kind && camera.readyState >= 2 && camera.videoWidth && camera.videoHeight && shouldSample) {
       lastVideoTime = videoTime;
+      lastInferenceAt = now;
       try { inferFrame(kind, now); }
       catch (error) { recoverTracking(error, version); return; }
     }
     scheduleFrame();
-  };
-  frameCallback = {video, id: video ? camera.requestVideoFrameCallback(callback)
-                                    : window.requestAnimationFrame(callback)};
+  });
 }
 
 function syncTracking() {
@@ -226,11 +232,19 @@ function syncTracking() {
   }
 }
 
-function inferFrame(kind, now) {
-  const started = performance.now();
-  const width = camera.videoWidth, height = camera.videoHeight;
-  if (!width || !height) return;
-  if (!frameContext) frameContext = document.createElement('canvas').getContext('2d', {alpha: false});
+function trackingInput(kind, now, width, height) {
+  const missing = kind === 'face' ? !trackedFace : !hands.length;
+  const probe = missing && now - lastNativeFrame[kind] > 480;
+  const downscale = !useNativeFrames && (quality.value === 'low' || budget.tier >= 2);
+  if (!downscale || probe || Math.max(width, height) <= budget.edge) {
+    lastNativeFrame[kind] = now;
+    return camera;
+  }
+  frameContext ??= document.createElement('canvas').getContext('2d', {alpha: false});
+  if (!frameContext) {
+    useNativeFrames = true;
+    return camera;
+  }
   const sample = frameContext.canvas;
   const scale = Math.min(1, budget.edge / Math.max(width, height));
   const sw = Math.max(1, Math.round(width * scale));
@@ -240,13 +254,30 @@ function inferFrame(kind, now) {
     sample.height = sh;
   }
   frameContext.drawImage(camera, 0, 0, sw, sh);
+  return sample;
+}
+
+function inferFrame(kind, now) {
+  const started = performance.now();
+  const width = camera.videoWidth, height = camera.videoHeight;
   const points = result => result.map(p => ({x: (mirrored ? 1-p.x : p.x)*width, y: p.y*height}));
+  let input;
+  try {
+    input = trackingInput(kind, now, width, height);
+    if (kind === 'face') {
+      rawFace = models.face.detectForVideo(input, now).faceLandmarks[0] ?? null;
+      trackedFace = rawFace ? points(rawFace) : null;
+    } else {
+      hands = models.hands.detectForVideo(input, now).landmarks.map(p => handPose(points(p)));
+    }
+  } catch (error) {
+    if (input === camera) throw error;
+    console.warn('Switching tracking to the camera stream:', error);
+    useNativeFrames = true;
+  }
   if (kind === 'face') {
-    rawFace = models.face.detectForVideo(sample, now).faceLandmarks[0] ?? null;
-    trackedFace = rawFace ? points(rawFace) : null;
-    tongue = rawFace ? tongueVisible(rawFace) : false;
-  } else {
-    hands = models.hands.detectForVideo(sample, now).landmarks.map(p => handPose(points(p)));
+    try { tongue = rawFace ? tongueVisible(rawFace) : false; }
+    catch { tongue = false; } // A failed color sample should never stop the face and hand models.
   }
   budget.record(kind, now, performance.now() - started);
   select(tracker.update(trackedFace, hands, now, tongue));
@@ -292,6 +323,8 @@ start.addEventListener('click', async () => {
     return;
   }
   const version = ++requestId;
+  useAuto(true);
+  useNativeFrames = false;
   start.disabled = true;
   start.textContent = 'Waiting for camera…';
   badge.textContent = 'Starting';
@@ -306,7 +339,7 @@ start.addEventListener('click', async () => {
     stream = available;
     granted = true;
     const videoTrack = stream.getVideoTracks()[0];
-    const rear = videoTrack.getSettings?.().facingMode === 'environment';
+    const rear = videoTrack.getSettings?.()?.facingMode === 'environment';
     mirrored = !rear;
     camera.classList.toggle('rear-camera', rear);
     camera.setAttribute('aria-label', rear ? 'Rear camera preview' : 'Mirrored camera preview');
@@ -340,10 +373,7 @@ start.addEventListener('click', async () => {
 });
 stop.addEventListener('click', () => stopCamera());
 camera.addEventListener('loadedmetadata', layoutPreview);
-camera.addEventListener('resize', () => {
-  layoutPreview();
-  if (models) syncTracking();
-});
+camera.addEventListener('resize', layoutPreview);
 if (typeof ResizeObserver === 'function') new ResizeObserver(layoutPreview).observe(cameraStage);
 else window.addEventListener('resize', layoutPreview);
 quality.addEventListener('change', () => {
