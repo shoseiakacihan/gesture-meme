@@ -1,0 +1,684 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="hece-data" content=""><meta name="viewport" content="width=device-width, initial-scale=1"><title>HECE · Canlı Robot Klavye</title>
+<style>*{box-sizing:border-box} :root{color-scheme:dark;--bg:#0a0d10;--panel:#12161b;--edge:#2a3037;--muted:#a1aab5;--lime:#c0fa56;--ink:#f2f5f6;--cyan:#73e5f1;--mono:ui-monospace,'SFMono-Regular',Menlo,monospace}
+body{background:var(--bg);margin:0;color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.wrap{width:min(1260px,95%);margin:auto}.row,.brand,.volume,button,.selector{display:flex;align-items:center;gap:12px}.right{margin-left:auto}
+header{border-bottom:1px solid var(--edge);background:#101318}header .row{height:70px;gap:22px}.brand{font-size:28px;letter-spacing:-1.2px;font-weight:900}.brand svg{width:35px}.tagline{border-left:1px solid #393e45;padding-left:22px;color:#c6cbd2;font-size:15px}.ic{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+input{accent-color:var(--lime);width:90px}.volume{color:#cdd4dc;gap:7px}
+button,.selector,.tempo{color:#e6ebf2;background:#1a1f26;border:1px solid #363c45;border-radius:8px;font:600 14px inherit;height:40px;justify-content:center}
+button{padding:0 15px;cursor:pointer;gap:8px;font-family:inherit;font-size:14px;font-weight:550;transition:background .14s,border-color .14s}button:hover{background:#2b323b;border-color:#566270}button:disabled{opacity:.5;cursor:default}button:focus-visible,select:focus-visible,textarea:focus{outline:2px solid var(--lime);outline-offset:1px}button:active{transform:translateY(1px)}
+.transport{padding:20px 0;gap:10px}#play{background:var(--lime);border:0;color:#121905;font-weight:720;width:136px;height:48px;font-size:17px;gap:11px}#play:hover{background:#d1ff83}#loop{height:48px;width:48px;padding:0}#loop[aria-pressed=true]{background:#253217;color:var(--lime);border-color:#719032}.track{margin-left:12px;line-height:1.45}.track strong{font-size:17px}.track small{display:block;font-size:13px;color:var(--muted)}.time,.tempo{font:13px var(--mono);color:var(--muted)}.time{margin:0 12px 0 auto}.time b,.tempo b{color:var(--ink);font-size:15px}.tempo,.selector{height:44px;gap:0;background:var(--panel)}.tempo button{font-size:20px;padding:0;width:39px;background:none;border:none;color:#c5cbd2}.tempo button:hover{color:var(--lime)}.selector{padding-left:13px;position:relative;color:var(--cyan)}select{appearance:none;cursor:pointer;border:0;background:none;color:var(--ink);height:100%;padding:0 31px 0 10px;font:600 15px -apple-system,BlinkMacSystemFont,Arial,sans-serif}.selector:after{content:"";position:absolute;right:14px;top:16px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);width:6px;height:6px;pointer-events:none}
+.layout{display:grid;grid-template-columns:44fr 56fr;gap:16px}.edit{display:flex;flex-direction:column;gap:13px;min-width:0}section{background:var(--panel);border:1px solid var(--edge);border-radius:14px;overflow:hidden;padding:16px 20px;min-width:0}
+h2{font-size:17px;letter-spacing:-.3px;margin:0;font-weight:630}.plain{background:none;border:0;color:#bac3ce;padding:0 4px;height:26px;font-weight:500}.plain:hover{background:transparent;color:var(--lime)}.plain .ic{width:15px}
+.hint,#count{color:var(--muted);font-size:13px}textarea{resize:vertical;width:100%;display:block;min-height:91px;height:91px;border:1px solid #2f3740;background:#0c1014;color:var(--ink);border-radius:8px;padding:11px 14px;font:16px/1.4 inherit;font-family:inherit;font-size:16px;line-height:1.4;margin-top:12px}
+#screen{display:flex;flex-direction:column;position:relative;padding:0;background:radial-gradient(ellipse at 44% 46%,#12313b66,transparent 63%),linear-gradient(#79e8f90a 1px,transparent 1px),linear-gradient(90deg,#79e8f90a 1px,transparent 1px),#090f14;background-size:auto,26px 26px,26px 26px,auto}
+.screen-label,.meters{font:12px var(--mono);letter-spacing:1px;color:#96aeb8}.screen-label{position:absolute;top:20px;left:20px;right:20px;z-index:1}.screen-label i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--lime);margin:0 8px 1px 0;box-shadow:0 0 10px #c0fa5699}.screen-label #mode{color:var(--lime)}
+#scene{position:relative;flex:1;min-height:360px}#head{position:absolute;inset:0;width:100%;height:100%;padding-top:24px;filter:drop-shadow(0 0 5px #77eaff21)}.glow{filter:drop-shadow(0 0 5px #bcff5644)}#eye{transform-origin:284px 189px;animation:blink 5.7s infinite}@keyframes blink{0%,94%,99%,100%{transform:scaleY(1)}96%{transform:scaleY(.07)}}.meters{background:#0e151af7;border-top:1px solid var(--edge);justify-content:space-between;gap:9px;padding:17px 20px}.meters b{display:block;margin-top:7px;letter-spacing:0;font-size:16px;color:var(--cyan)}.meters div:nth-child(3) b{color:var(--lime)}#scope{width:33%;height:42px}
+#roll{display:flex;position:relative;overflow-x:auto;margin-top:13px;scrollbar-width:thin;scrollbar-color:#44505c transparent;background:#0b1015;border:1px solid var(--edge);border-radius:7px;min-height:145px;align-items:stretch}.col{min-width:33px;flex:1;display:flex;flex-direction:column;align-items:stretch;color:#aeb7c3;font:12px var(--mono);text-align:center}.col:nth-child(8n+1){border-left:1px solid #394249}.lane{height:117px;border-right:1px solid #253039;background:repeating-linear-gradient(to bottom,transparent 0 12px,#1e282f 12px 13px);position:relative;border-radius:0;cursor:ns-resize;touch-action:pan-x}.lane b{position:absolute;left:2px;right:2px;height:10px;border-radius:3px;background:#beef63;box-shadow:0 0 9px #bafd5524;pointer-events:none}.col span{padding:6px 0;background:#191f26;overflow:hidden;max-width:100%}.col.active span{color:var(--lime);background:#334025}.active .lane,.lane:hover{background-color:#bafd5516}.active .lane b{background:#fff;box-shadow:0 0 10px var(--lime)}
+.switch{border:none;background:#3a444d;padding:3px;height:22px;width:38px;border-radius:13px;justify-content:flex-start}.switch:before{content:'';height:16px;width:16px;background:white;border-radius:50%}.switch[aria-pressed=true]{background:var(--lime);justify-content:flex-end}.switch[aria-pressed=true]:before{background:#162107}#drums{margin-top:14px;display:grid;grid-template-columns:52px repeat(16,minmax(0,1fr));gap:5px;align-items:center;font:13px var(--mono);color:#c5ced8}#drums button{height:22px;padding:0;border-radius:4px;border:1px solid #343b42;background:#242a31}#drums button.group{border-left:3px solid #515861}#drums button[aria-pressed=true]{background:var(--clr);border-color:var(--clr)}#drums button:hover{filter:brightness(1.5)}#drums button.now{outline:1px solid white;outline-offset:1px}#drums.off{opacity:.62}
+.live{margin:16px 0 24px}#keys{position:relative;display:flex;margin-top:13px;gap:3px}#keys button{background:#e5ebee;border:0;box-shadow:inset 0 -4px 0 #a6b1ba;color:#394550;font:600 13px var(--mono);height:81px;flex:1;padding:0 0 10px;border-radius:4px;align-items:flex-end}#keys .black{position:absolute;background:#14191e;color:#9da6b0;width:4.6%;height:51px;box-shadow:inset 0 -4px 0 #313941;border:2px solid #090c0e;border-top:none;padding-bottom:6px;transform:translateX(-50%)}#keys button.lit,#keys button:active{background:var(--lime);color:#131b08;box-shadow:inset 0 -3px 0 #87ae40}
+#msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);padding:10px 15px;border-radius:8px;background:var(--lime);color:#131812;font-weight:600}#msg:empty{display:none}
+@media(max-width:1000px){.hint{display:none}.layout{grid-template-columns:41fr 59fr;gap:10px}section{padding:14px}.meters{padding:14px}#scope{width:23%}.time{margin-right:3px}.track{margin-left:3px}#play{width:110px}}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.wrap{width:94%;max-width:620px}.tagline,.time{display:none}.transport{flex-wrap:wrap;padding:13px 0;gap:8px}.track{margin-right:auto}.tempo{margin-left:auto}#scene{min-height:0;height:clamp(275px,44vh,390px);flex:none}.meters{padding:11px 15px}.meters b{margin-top:3px}#scope{width:32%}header .row{height:58px;gap:12px}.brand{font-size:22px;gap:8px}.brand svg{width:28px}.volume input{width:64px}#save{padding:0 10px;height:36px}.edit{gap:10px}#head{padding-top:12px}.screen-label{top:13px;left:13px;right:13px;font-size:11px}#drums{gap:3px;grid-template-columns:44px repeat(16,minmax(0,1fr))}#drums button{height:26px}.live{margin-top:10px}}
+@media(max-width:580px){.track{order:-1;flex-basis:72%;display:flex;gap:8px;align-items:baseline;margin:0}.time{display:block;font-size:11px}.time b{font-size:12px}.track strong{font-size:15px}.track small{font-size:12px}#play,#loop,.selector,.tempo{height:39px}#loop{width:36px}#play{width:auto;flex:1;padding:0 8px;gap:6px;font-size:15px}.tempo button{width:25px;font-size:17px}.tempo{font-size:11px}.selector{padding-left:0}.selector .ic{display:none}select{padding-right:24px;font-size:14px}.selector:after{right:10px;top:13px}.transport{gap:6px 5px}.volume .ic{display:none}h2{font-size:16px}.plain{font-size:13px}.row:not(.transport){gap:8px}#count{font-size:12px}textarea{height:105px;padding:8px 10px;font-size:16px;line-height:1.35}.col{min-width:36px}.meters b{font-size:14px}.meters{font-size:11px}.live #keys button{font-size:10px}}
+@media(max-width:365px){.volume{display:none}#save{margin-left:auto}.time{display:none}.track{flex-basis:100%}#count{display:none}.tempo button{width:21px}#play svg{display:none}}
+[hidden],.stage .melody,.stage .rhythm,.stage .piano,body:not(.stage) .live,body:not(.stage) #done{display:none!important}
+.tabs{display:inline-flex;border-radius:9px;background:#080c10;border:1px solid var(--edge);padding:3px;flex-shrink:0}
+.tabs button{background:none;border:none;color:#adb6c0;height:34px;padding:0 13px;border-radius:6px}
+.tabs button[aria-pressed=true]{background:#293139;color:white;box-shadow:0 1px 4px #0005}
+.tabs button:hover{color:white}.transport .tabs{margin-right:7px}.transport .tabs button[aria-pressed=true]{color:var(--lime)}
+#share{background:transparent}#share:hover{background:#222b32}header .wrap{gap:12px}.piano{margin:14px 0}
+.live{margin:0;flex:1;display:flex;flex-direction:column;justify-content:center}
+.presets{margin-top:10px;gap:7px}.presets button,#record{height:32px;font-size:13px;padding:0 12px}.presets #done{color:var(--cyan);border-color:#345058;background:#102529}
+.options{margin-top:12px}.options button{font-size:14px;height:32px}
+#record i{width:10px;height:10px;border-radius:50%;background:#fc6c79}
+#record[aria-pressed=true]{border-color:#fa8590;color:#ff9da7}
+#record[aria-pressed=true] i{border-radius:1px}
+#instruction,dialog p{color:#c2ccd5;font-size:14px;line-height:1.45;margin:12px 0}
+#cue{display:flex;gap:6px;overflow-x:auto;position:relative;scrollbar-width:none;padding:2px 0 4px;margin-bottom:10px;min-height:38px}
+#cue button{flex:none;padding:0 10px;height:30px;color:#becbd3;font:14px var(--mono);border:0;border-radius:5px}
+#cue .on{color:#101a09;background:var(--lime);font-weight:750}
+#letters{display:grid;gap:6px;user-select:none;-webkit-user-select:none;touch-action:none}
+.keyrow{display:flex;gap:5px;justify-content:center}
+.keyrow button{width:calc((100% - 55px)/12);flex:none;font:600 15px var(--mono);height:43px;border-radius:6px;box-shadow:0 3px 0 #080b0e;padding:0;display:flex;flex-direction:column;gap:2px;touch-action:none;transition:none;background:linear-gradient(#252d35,#1d242c)}
+.keyrow small{font:10px var(--mono);color:var(--cyan);pointer-events:none}
+.keyrow button:hover{border-color:#80c9d2}.keyrow button.lit,#space.lit,.keyrow button:active,#space:active{background:var(--lime);color:#111902;box-shadow:0 1px 0 #7caa2f;transform:translateY(2px);border-color:#dcff82}
+.lit small{color:#354719}.bottom{margin-top:10px;justify-content:center;gap:6px}.bottom button{height:43px;touch-action:none}
+#space{flex:1;max-width:65%;color:#c6ced4;font-size:13px;gap:16px;user-select:none;-webkit-user-select:none}
+#space b{color:var(--lime);font:700 16px var(--mono)}#space.lit b{color:#243608}#space .desktop{font:12px var(--mono);letter-spacing:1px;text-transform:uppercase}
+#take{display:flex;align-items:center;gap:12px;margin-top:16px}#take audio{height:36px;flex:1;min-width:0;width:100%}
+#download{color:var(--cyan);font-size:14px;flex:none}
+main{padding-bottom:18px}dialog{background:var(--panel);color:var(--ink);border-radius:16px;padding:22px;border:1px solid #3f4952;width:min(92vw,400px)}dialog::backdrop{background:#010608b8;backdrop-filter:blur(4px)}
+dialog>button,dialog input{width:100%;margin-top:9px}dialog input{height:42px;font-size:16px}#copyApp{background:var(--lime);color:#121905}#msg{z-index:6;max-width:94vw;width:max-content}
+button,a{-webkit-tap-highlight-color:transparent}#letters button,.bottom button{-webkit-touch-callout:none}
+@media(min-width:801px) and (max-width:1060px){.time{display:none}.tempo{margin-left:auto}.track small{font-size:12px}.transport{gap:6px}.tabs button{padding:0 9px}.transport .tabs{margin-right:0}.layout{grid-template-columns:39fr 61fr}}
+@media(max-width:920px){.transport .track{display:none}.tempo{margin-left:auto}}
+@media(max-width:800px){.transport .track,.time,.volume,.tagline{display:none}header .wrap{gap:7px}#share{margin-left:auto}header button{height:36px;padding:0 10px}#screen{order:0}.stage #scene{height:clamp(170px,30svh,290px)}.stage .meters{padding:7px 14px}.stage .meters b{font-size:13px}.stage #scope{height:30px}.stage .edit{display:contents}.stage .live{order:1}.stage .lyrics{order:2}.transport .tabs{margin-right:0}.transport{gap:5px}.tabs button{font-size:13px;padding:0 9px}.live{padding:12px 14px}.live .top{display:none}.options{margin:0}#instruction{margin:8px 0;font-size:13px}#cue{margin-bottom:6px}#letters{gap:5px}.keyrow{gap:3px}.keyrow button{width:calc((100% - 33px)/12);height:39px;font-size:14px}.keyrow small{font-size:9px}.desktop{display:none}.bottom button{height:39px}.stage #head{padding-top:4px}.stage #screen{min-height:0}.stage .layout{gap:9px}#space{gap:9px}.stage .tempo{display:none}.stage .selector{margin-left:auto}.stage #play{flex:1;max-width:140px}.stage .screen-label{pointer-events:none}#record{font-size:13px}.stage .transport{flex-wrap:nowrap}body:not(.stage) .tempo{order:5}.transport{padding:9px 0}}
+@media(max-width:525px){#save{font-size:0;gap:0}#save .ic{width:18px}.options button{padding:0 8px;font-size:13px}#record{padding:0 9px}.stage .transport .tabs button{padding:0 7px;height:30px}.stage #play{font-size:14px;gap:5px;padding:0 4px}.stage #play svg{width:12px}.stage .selector select{font-size:13px;padding-left:6px;padding-right:19px}.stage .selector:after{right:9px}.stage .transport{gap:4px}.stage #loop{width:31px}.presets button{padding:0 7px;font-size:12px}.live{padding:11px 9px}.lyrics .row{flex-wrap:wrap}#record{white-space:nowrap}}
+@media(max-width:380px){.stage #loop{display:none}.keyrow small{display:none}.tabs button{padding:0 6px}.stage .selector{max-width:82px}.stage #play svg{display:none}#record{padding:0 5px}}
+</style>
+<body class="stage">
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></symbol>
+<symbol id="cycle" viewBox="0 0 24 24"><path d="m16 2 4 4-4 4M20 6H7q-4 0-4 6m5 10-4-4 4-4M4 18h13q4 0 4-6"/></symbol>
+</svg>
+<header><div class="wrap row">
+<div class="brand"><svg width="42" height="40" viewBox="0 0 42 40"><path stroke="#c0fa56" stroke-width="4" stroke-linecap="round" d="M3 18v5M10 11v19M17 4v32M24 13v14M31 8v24M38 17v6"/></svg>HECE</div>
+<span class="tagline">Canlı Robot Klavye</span>
+<label class="volume right"><svg class="ic"><use href="#sound"/></svg><input id="volume" aria-label="Ses düzeyi" type="range" min="0" max="100" value="70"></label>
+<button id="share"><svg class="ic" viewBox="0 0 24 24"><path d="M8 9 16 5M8 15l8 4"/><circle cx="5" cy="12" r="3"/><circle cx="18" cy="4" r="3"/><circle cx="18" cy="20" r="3"/></svg>Paylaş</button>
+<button id="save" title="Düzenlenen şarkıyı WAV olarak indir"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>WAV indir</button></div></header>
+<main class="wrap">
+<div class="transport row">
+<div class="tabs"><button id="perform" aria-pressed="true">Canlı</button><button id="studio" aria-pressed="false">Stüdyo</button></div>
+<button id="play"><svg width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M2 1L15 8 2 15Z"/></svg><span>Söyle</span></button>
+<button id="loop" aria-label="Döngü" aria-pressed="false" title="Döngü"><svg class="ic"><use href="#cycle"/></svg></button>
+<div class="track"><strong id="title">Benim Olsana</strong><small id="artist">CRUSH · Batu Cengiz</small></div>
+<div class="time"><b id="clock">0:00</b> / <span id="length"></span></div>
+<div class="tempo row"><button aria-label="Tempoyu düşür" id="minus">−</button><span><b id="bpm">140</b> BPM</span><button aria-label="Tempoyu artır" id="plus">+</button></div>
+<label class="selector"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2v4M8 17v-3m8 3v-3M2 12v5m20 0v-5M4 11q0-4 4-4h8q4 0 4 4v6q0 4-4 4H8q-4 0-4-4Z"/></svg><select aria-label="Robot sesi" id="voice"><option>Neon</option><option>Bas</option><option>Helyum</option></select></label>
+</div>
+<div class="layout">
+<section id="screen">
+<div class="screen-label row"><span><i></i><span id="mode">HAZIR</span></span><span class="right" id="model">NEON</span></div>
+<div id="scene">
+<svg id="head" viewBox="0 0 500 470" fill="none" stroke="#79e8f9" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round" role="img" aria-label="Taçlı şarkı söyleyen robot">
+<defs>
+<linearGradient id="shell" x2=".9" y2=".7"><stop stop-color="#235668"/><stop offset=".55" stop-color="#102932"/><stop offset="1" stop-color="#09151e"/></linearGradient>
+<linearGradient id="hot"><stop stop-color="#ffc765"/><stop offset="1" stop-color="#ff6294"/></linearGradient>
+<clipPath id="skull"><path d="M114 313C67 283 45 227 61 168Q86 76 201 77Q318 78 324 191L302 217L263 231L217 275L153 296Z"/></clipPath>
+<path id="crown" d="M107 89 87 31 138 60 164 6 204 51 248 15 244 78Q171 60 107 89Z"/>
+</defs>
+<g stroke="#67b6c2" opacity=".22"><circle cx="201" cy="222" r="174" stroke-dasharray="1 6" stroke-width="4"/><circle cx="201" cy="222" r="163"/><path d="M8 222H394M201 36V430" stroke-dasharray="7 7"/></g>
+<g id="bot">
+<path d="M128 298Q160 419 72 459M241 343Q206 402 261 459" stroke-width="2"/>
+<g id="neck"></g>
+<path d="M104 301L101 340L147 381L181 358L188 314M119 317L130 344L153 365M141 322L153 347L170 339" fill="#0d2832"/>
+<path d="M111 309Q47 272 55 185C63 98 140 62 226 76Q320 87 328 191L319 211L267 231L208 284Z" fill="url(#shell)" stroke-width="2.4"/>
+<g id="mesh" clip-path="url(#skull)"></g>
+<path d="M74 249Q43 139 160 91Q288 54 324 169M62 221Q52 144 123 101M66 246Q76 282 109 295" stroke-width="2"/>
+<path d="M74 212Q98 103 210 110Q263 116 280 150L226 176L184 224L156 219Z" fill="#12333d" fill-opacity=".7"/>
+<path d="M88 195Q114 124 190 122L206 139L161 190L138 199Z" fill="#071920"/>
+<path d="M98 189 134 194 159 183 190 147M103 176L139 179 170 148M117 157 143 162 165 140" opacity=".75"/>
+<path d="M286 162L306 173L331 185L326 209L350 243Q354 254 327 258L320 279L285 302L251 290L219 265L177 269L178 225L223 171Z" fill="url(#shell)" stroke-width="2"/>
+<path d="M208 188L245 156L308 150L335 177L332 205L300 222L235 224L206 209Z" fill="#051319" stroke-width="2.5"/>
+<path d="M218 188 250 164 306 157 326 180 323 201 296 214 239 216 215 205Z" opacity=".62"/>
+<g id="eye" stroke="#c4ff56" class="glow"><ellipse cx="284" cy="189" rx="11" ry="18" fill="#bafa49"/><path d="M248 194h9m-5-5v10M309 182v13" stroke-width="2.7"/></g>
+<path d="M189 229L216 219L237 239L287 233L302 222L303 241L330 250L345 243M322 212L316 236L340 244M308 258L320 248M214 232L226 249L263 245L282 255M236 232L265 226" opacity=".9"/>
+<path d="M171 259L197 259L231 287L219 316L184 304Z" fill="#0a1a20"/>
+<g id="jaw">
+<path d="M173 291L229 339L279 357L313 351L328 323L322 301L292 295L265 312L205 274Z" fill="url(#shell)" stroke-width="2.4"/>
+<path d="M185 299 234 330 281 347 308 340 313 325 285 326 261 319M193 308 245 339M298 344 300 327M267 341 271 325"/>
+<path d="M248 289Q278 314 322 297L335 305Q318 326 280 315Z" stroke="#ff7da4" fill="#551f39" stroke-width="2"/>
+<path d="M269 302L287 310L318 309L332 304" stroke="#ff9cbe" stroke-width="2"/>
+</g>
+<path d="M207 439L202 323Q195 272 244 270L309 283" stroke="url(#hot)" stroke-width="25" opacity=".13"/>
+<g id="throat" stroke="url(#hot)"></g>
+<path d="M210 420L211 322Q214 284 242 291Q269 290 295 294" stroke="#ffba62" stroke-width="2" stroke-dasharray="4 6"/>
+<path d="M235 281Q274 257 300 268L323 267L339 281L324 289L288 280L254 284Z" fill="#4a1934" stroke="#ff769c" stroke-width="2"/>
+<path d="M258 275L295 274L323 280L337 280M299 267L310 285M315 269L326 286" stroke="#ffb7cf"/>
+<g transform="translate(139 262)">
+<circle r="57" fill="#0d2029" stroke-width="2"/><circle r="50" stroke-dasharray="2 4" stroke-width="5"/>
+<circle r="41" fill="url(#shell)" stroke-width="2"/><circle r="34" stroke-dasharray="98 12" stroke-width="3"/><circle r="25" fill="#041316"/>
+<path d="M-14 -2v5M-7 -9V9M0 -15V15M7 -6V6M14 -3V3" stroke="#c2fa51" stroke-width="3"/>
+<path d="M-50 -16A53 53 0 0 1 22 -48M43 30A53 53 0 0 1 6 52" stroke="#bbff50" stroke-width="4"/>
+<ellipse cx="-27" cy="66" rx="12" ry="20" stroke="#ffc266" stroke-width="3" transform="rotate(12 -27 66)"/>
+</g>
+<g stroke="#c0ff57" class="glow" transform="rotate(-7 170 64)"><use href="#crown" transform="translate(8 5)" opacity=".6"/><use href="#crown" fill="#bfff5122" stroke-width="2.7"/><path d="M110 81Q175 55 243 70M87 31L118 75 138 60 164 72 164 6 186 66 204 51 225 68 248 15"/><circle cx="164" cy="6" r="3" fill="#caff61"/></g>
+</g>
+<g id="waves" stroke="#fa7694" stroke-width="2"><path d="M352 280Q360 294 352 307"/><path d="M360 274Q374 292 361 313" opacity=".7"/><path d="M368 268Q388 293 369 319" opacity=".4"/></g>
+<text id="spoken" x="431" y="306" fill="#c1ff5b" stroke="none" font-size="38" font-weight="700" text-anchor="middle" class="glow">TE</text>
+</svg></div>
+<div class="meters row"><div>NOTA<b id="note"></b></div><div>FREKANS<b id="hz"></b></div><div>HECE<b id="num"></b></div><canvas width="320" height="86" id="scope"></canvas></div>
+</section>
+<div class="edit">
+<section class="lyrics"><div class="row"><h2><label for="words">Şarkı sözleri</label></h2><span id="count"></span><button class="plain right" id="restore"><svg class="ic"><use href="#refresh"/></svg>Benim Olsana</button></div>
+<textarea id="words" maxlength="400" spellcheck="false" placeholder="Robotun söyleyeceği sözleri yaz…"></textarea>
+<div class="row presets">
+<button id="random">Rastgele söz</button>
+<button id="clear">Temizle</button>
+<button id="done" class="right">Çalmaya geç</button></div>
+</section>
+<section class="live">
+<div class="row top"><h2>Canlı klavye</h2><button id="rewind" class="plain right" title="İlk heceye dön"><svg class="ic"><use href="#refresh"/></svg>Başa dön</button></div>
+<div class="row options"><div class="tabs"><button id="auto" aria-pressed="true">Hazır melodi</button><button id="free" aria-pressed="false">Serbest</button></div>
+<button id="record" class="right" aria-pressed="false"><i></i><span>Kaydet</span></button></div>
+<p id="instruction"></p>
+<div id="cue" aria-label="Hece sırası"></div>
+<div id="letters" aria-label="Bilgisayar klavyesi"></div>
+<div class="row bottom"><button id="back" aria-label="Bir hece geri" title="Bir hece geri"><svg class="ic" viewBox="0 0 24 24"><path d="M5 5v14M19 5 8 12l11 7Z"/></svg></button><button id="space"><span class="desktop">Boşluk</span><b id="next">TE</b><span>Sonraki hece</span></button><button id="forward" title="Bir hece atla" aria-label="Bir hece atla"><svg class="ic" viewBox="0 0 24 24"><path d="M19 5v14M5 5l11 7L5 19Z"/></svg></button></div>
+<div id="take" hidden><audio controls id="audio"></audio><a id="download" download="Hece-Canli.wav">WAV indir</a></div>
+</section>
+<section class="melody"><div class="row"><h2>Melodi</h2><span class="hint">Notaları yukarı veya aşağı sürükle</span><button class="plain right" id="reset" title="Melodiyi sıfırla"><svg class="ic"><use href="#refresh"/></svg>Sıfırla</button></div>
+<div id="roll"></div>
+</section>
+<section class="rhythm"><div class="row"><h2>Ritim</h2><button id="beat" aria-label="Ritim" aria-pressed="false" class="switch"></button><span class="hint right">16 adım</span></div><div id="drums"></div></section>
+</div></div>
+<section class="piano"><div class="row"><h2>Piyano</h2><span class="hint">Her tuş bir sonraki heceyi söyler</span></div><div id="keys"></div></section>
+<dialog id="sharing"><div class="row"><h2>Arkadaşlarınla paylaş</h2><button id="dismiss" class="plain right" aria-label="Kapat">✕</button></div>
+<p id="shareHelp"></p><button id="copyApp">Uygulama linkini kopyala</button><button id="copySong">Sözlerim ve melodimle kopyala</button><input readonly id="shareText" hidden aria-label="Kopyalanacak bağlantı"><button id="sendFile">Uygulamayı dosya olarak indir</button></dialog>
+<div role="status" id="msg"></div>
+</main>
+<script>
+// Türkçe heceleme ve çevrimdışı formant sentezi
+const rate=24000, tau=2*Math.PI, vowels="aeıioöuü";
+const freq=n=>440*2**((n-69)/12);
+const label=n=>['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'][n%12]+(Math.floor(n/12)-1);
+function splitWords(text){
+ const words=text.toLocaleLowerCase('tr').normalize('NFC').replace(/â/g,'a').replace(/î/g,'i').replace(/û/g,'u').replace(/['’]/g,'').match(/[a-zçğıöşü]+/g)||[];
+ return words.flatMap(w=>{
+  const vs=Array.from(w, (c,i)=>vowels.includes(c)?i:-1).filter(i=>i>=0);
+  if(!vs.length)return [w];
+  let start=0;
+  return vs.map((p,i)=>{const end=i===vs.length-1?w.length:Math.max(p+1,vs[i+1]-1);const part=w.slice(start,end);start=end;return part});
+ });
+}
+const resonances={
+ a:[805,1260,2750],e:[560,1920,2650],ı:[410,1390,2610],i:[320,2300,3150],
+ o:[510,900,2530],ö:[490,1590,2390],u:[330,800,2250],ü:[310,1740,2280],
+ m:[260,1070,2250],n:[300,1580,2600],l:[390,1260,2840],r:[410,1510,2010],
+ y:[300,2260,3120],v:[260,950,2380],ğ:[420,1350,2300]
+};
+const timbres=[{pitch:0,form:1.09,vib:.015,air:.024},{pitch:-12,form:.81,vib:.008,air:.012},{pitch:5,form:1.26,vib:.023,air:.036}];
+function renderVoice(syllable,note,seconds,voice,seed=19){
+ const cfg=timbres[voice],base=freq(note+cfg.pitch);
+ const output=new Float32Array(Math.round(rate*seconds));
+ const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2147483648-1};
+ let cs=Array.from(syllable.slice(0,16).replace(/w/g,'v').replace(/x/g,'ks').replace(/q/g,'k'));
+ if(!cs.some(c=>vowels.includes(c)))cs.push('ı');
+ const isV=c=>vowels.includes(c);
+ const lengths=cs.map(c=>isV(c)?0:c==='ğ'?.012:'şszçcj'.includes(c)?.072:'mnl'.includes(c)?.055:.043);
+ const sum=lengths.reduce((a,b)=>a+b,0),scale=Math.min(1,seconds*.58/(sum||1));
+ const sustained=(seconds*.98-sum*scale)/cs.filter(isV).length;
+ let start=0,phase=0,old=0,low=0;
+ for(let k=0;k<cs.length;k++){
+  const c=cs[k],v=isV(c),F=resonances[c]||resonances.a;
+  const len=Math.min(output.length-start,Math.round(rate*(v?sustained:lengths[k]*scale)));
+  const plosive='pbtdkgçc'.includes(c),fricative='şszçcjfhv'.includes(c);
+  const voiced=v||'mnlryğvzbcdgj'.includes(c);
+  const gains=[];
+  let power=0;
+  for(let h=1;h<=Math.min(38,Math.floor(9000/base));h++){
+   const f=h*base, peak=(i,width)=>1/(1+((f-F[i]*cfg.form)/width)**2);
+   const amp=(.96*peak(0,90)+.52*peak(1,125)+.21*peak(2,175)+.17/h)/(1+f/5800);
+   gains.push(amp);power+=amp*amp;
+  }
+  const norm=.39/Math.sqrt(power);
+  const table=new Float32Array(512);
+  if(voiced)for(let h=1;h<=gains.length;h++){
+   const a=gains[h-1]*norm;if(a<.002)continue;
+   for(let i=0;i<512;i++)table[i]+=a*Math.sin(tau*h*i/512+Math.sin(h*17)*1.4);
+  }
+  const noiseHz='sz'.includes(c)?6900:'şçcj'.includes(c)?3600:'td'.includes(c)?4800:'kg'.includes(c)?2400:1350;
+  const a1=1.52*Math.cos(tau*noiseHz/rate);let b1=0,b2=0;
+  for(let j=0;j<len;j++){
+   const i=start+j,t=i/rate, u=j/len,dt=j/rate;
+   const pitch=base*(1-.075*Math.exp(-t*56)+cfg.vib*Math.sin(tau*5.9*t)*(1-Math.exp(-t*13))-.023*(t/seconds)**9);
+   phase=(phase+pitch/rate)%1;
+   const raw=random(), hi=raw-old;old=raw;low+=.28*(raw-low);
+   const band=a1*b1-.5776*b2+.38*(raw-low);b2=b1;b1=band;
+   let sample=0;
+   if(voiced){
+    const strength=v?1:c==='r'?.65*(.6+.4*Math.cos(tau*29*dt)):'bcdg'.includes(c)?.23:.57;
+    sample=table[Math.floor(phase*512)]*strength+low*cfg.air;
+   }
+   if(fricative||plosive||!voiced){
+    const env=plosive?(u<.42?0:Math.exp(-(u-.42)*('çc'.includes(c)?3:9))):1;
+    sample+=env*(c==='h'?.23*low:c==='f'?.08*hi:(band*.62+.035*hi)*(voiced?.55:1));
+   }
+   output[i]=sample*Math.min(1,dt/.005,(len-j)/rate/.008,t/.009,(seconds-t)/.025);
+  }
+  start+=len;
+ }
+ return output;
+}
+function percussion(row,dur){
+ const data=new Float32Array(Math.round(rate*dur));let prev=0,r=41;
+ for(let i=0;i<data.length;i++){
+  const t=i/rate;r=(Math.imul(16807,r)+1234)>>>0;
+  const n=r/2147483648-1;
+  data[i]=row===0?.65*Math.sin(tau*(53*t+2.8*(1-Math.exp(-t*48))))*Math.exp(-15*t):
+   row===1?(.29*(n-.4*prev)+.15*Math.sin(tau*195*t))*Math.exp(-23*t):
+   .115*(n-prev)*Math.exp(-54*t);
+  prev=n;
+ }
+ return data;
+}
+function mixTrack(parts,notes,bpm,voice,beat,pattern){
+ const grid=gridFor(parts),step=15/bpm,total=grid[grid.length-1];
+ const track=new Float32Array(Math.round(total*step*rate));
+ const add=(buffer,offset)=>{for(let i=0;i<Math.min(buffer.length,track.length-offset);i++)track[i+offset]+=buffer[i]};
+ const drums=pattern.map((_,i)=>percussion(i,.29));
+ parts.forEach((s,i)=>add(renderVoice(s,notes[i],step*(grid[i+1]-grid[i]),voice,i+17),Math.round(grid[i]*rate*step)));
+ if(beat)for(let i=0;i<total;i++)pattern.forEach((p,j)=>{if(p[i%16])add(drums[j],Math.round(i*rate*step))});
+ for(let i=0;i<track.length;i++)track[i]=.92*Math.tanh(track[i]*1.85);
+ return track;
+}
+function wav(data){
+ const a=new ArrayBuffer(44+2*data.length),v=new DataView(a);
+ const str=(p,s)=>Array.from(s).forEach((c,i)=>v.setUint8(p+i,c.charCodeAt(0)));
+ const u32=(p,n)=>v.setUint32(p,n,true),u16=(p,n)=>v.setUint16(p,n,true);
+ str(0,'RIFF');u32(4,a.byteLength-8);str(8,'WAVEfmt ');u32(16,16);u16(20,1);u16(22,1);u32(24,rate);u32(28,rate*2);u16(32,2);u16(34,16);str(36,'data');u32(40,2*data.length);
+ data.forEach((x,i)=>v.setInt16(44+i*2,Math.max(-1,Math.min(x,1))*32767,true));
+ return new Blob([a],{type:'audio/wav'});
+}
+
+</script><script>
+const words="Telefonu kapattın\nBi’ kusur işlemedim de sen iyice abarttın\nYok mu bi’ tane artım?";
+const tune=[69,69,72,71,71,69,66, 64,67,67,69,67,66,64,64,67,69,67,66,64,66,64, 69,69,72,71,69,66,64];
+const when=[0,1.5,3,5,8,10,12, 16,18,20,22,24,26,28,30,32,34,36,38,40,42,44, 48,50,52,54,56,58,60,64];
+function gridFor(p){
+ if(p.join(' ')==splitWords(words).join(' '))return when;
+ return Array.from({length:p.length+1},(_,i)=>2*i);
+}
+
+</script><script>
+'use strict';
+const template='<!doctype html>'+document.documentElement.outerHTML;
+const $=id=>document.getElementById(id);
+const path=(d,o=1)=>'<path d="'+d+'" opacity="'+o+'"/>';
+let mesh='',neck='',throat='';
+for(let i=0;i<19;i++){
+ mesh+=path('M'+(41+i*16)+' 270Q'+(10+i*19)+' 136 '+(186+i*3)+' 72',.32);
+ mesh+=path('M50 '+(116+i*10)+' Q190 '+(6+i*14)+' 345 '+(137+i*7),.33);
+}
+for(let i=0;i<12;i++){
+ const y=342+i*10;
+ neck+='<ellipse cx="185" cy="'+y+'" rx="'+(49+Math.cos(i/2)*7)+'" ry="11" opacity=".45"/>';
+ neck+=path('M'+(135+9*i)+' 330Q'+(170+i*4)+' 415 '+(109+i*13)+' 459',.29);
+}
+for(let i=0;i<13;i++){
+ throat+='<ellipse cx="204" cy="'+(422-8*i)+'" rx="18" ry="5" stroke="#ffc36b" opacity=".83"/>';
+ const t=i/12*Math.PI/2;
+ throat+='<ellipse rx="19" ry="5" stroke="hsl('+(39-3*i+360)%360+' 95% 70%)" transform="translate('+(257-53*Math.cos(t))+' '+(322-41*Math.sin(t))+') rotate('+(90*i/12)+')" opacity=".87"/>';
+}
+$('mesh').innerHTML=mesh;$('neck').innerHTML=neck;$('throat').innerHTML=throat;
+const pitches=[60,62,64,66,67,69,71,72,74];
+const drums=['Kick','Snare','Hi-hat'],colors=['#ff9669','#c094ff','#64d4e4'];
+let pattern=['1000001000100000','0000100000001000','1010101010101011'].map(p=>[...p].map(Number));
+let parts=[],notes=[],grid=[],bpm=140,voice=0,beat=false,loop=false,index=0;
+let ctx,gain,source,startTime,wave,liveNote=null,liveIndex=0,playing=false,active=-1,oldBeat=-1;
+const upper=s=>s.toLocaleUpperCase('tr');
+const showTime=t=>Math.floor(t/60)+':'+String(Math.floor(t)%60).padStart(2,'0');
+const duration=()=>grid[grid.length-1]*15/bpm;
+let msgTimer;
+function notify(s){$('msg').textContent=s;clearTimeout(msgTimer);msgTimer=setTimeout(()=>$('msg').textContent='',2000)}
+function sync(){
+ $('bpm').textContent=bpm;$('length').textContent=showTime(duration());
+ $('count').textContent=parts.length+' hece';
+ $('model').textContent=upper($('voice').value);
+ $('beat').setAttribute('aria-pressed',beat);$('drums').classList.toggle('off',!beat);
+ $('loop').setAttribute('aria-pressed',loop);
+ $('play').disabled=$('save').disabled=!parts.length;
+ $('mode').textContent=playing?'SÖYLÜYOR':source?'CANLI':'HAZIR';
+ $('play').querySelector('span').textContent=playing?'Durdur':'Söyle';
+ $('play').querySelector('path').setAttribute('d',playing?'M2 2H14V14H2Z':'M2 1L15 8 2 15Z');
+}
+function focusNote(i,n,scroll=false){
+ const s=parts[i]||'';
+ $('spoken').textContent=upper(s.slice(0,6));
+ $('spoken').setAttribute('font-size',Math.min(42,98/Math.max(1,s.length)*1.4));
+ $('note').textContent=s?label(n+timbres[voice].pitch):'–';
+ $('hz').textContent=s?Math.round(freq(n+timbres[voice].pitch))+' Hz':'–';
+ $('num').textContent=parts.length?(i+1)+'/'+parts.length:'–';
+ const roll=$('roll'),el=roll.children[i];
+ roll.querySelector('.active')?.classList.remove('active');el?.classList.add('active');
+ if(scroll&&el&&(el.offsetLeft<roll.scrollLeft||el.offsetLeft+el.offsetWidth>roll.scrollLeft+roll.clientWidth))roll.scrollLeft=el.offsetLeft-roll.clientWidth*.25;
+ $('keys').querySelector('.lit')?.classList.remove('lit');
+ if(source)$('keys').querySelector('[data-note="'+n+'"]')?.classList.add('lit');
+ active=i;cue(i);
+}
+function stop(){
+ endEvent();leavePad();
+ if(source){source.onended=null;source.stop();source.disconnect();source=null}
+ playing=false;liveNote=null;active=-1;oldBeat=-1;
+ $('clock').textContent='0:00';
+ $('drums').querySelectorAll('.now').forEach(b=>b.classList.remove('now'));
+ focusNote(index,notes[index]);sync();
+}
+function sound(data,isSong,fraction=0){
+ try{
+  if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();gain=ctx.createGain();gain.connect(ctx.destination)}
+  ctx.resume().catch(()=>notify('Sesi başlatmak için tekrar dokun.'));
+  gain.gain.value=+$('volume').value/100;
+  const buf=ctx.createBuffer(1,data.length,rate);buf.copyToChannel(data,0);
+  source=ctx.createBufferSource();source.buffer=buf;source.loop=isSong&&loop;source.connect(gain);source.onended=stop;
+  wave=data;playing=isSong;active=-1;const offset=fraction*buf.duration;startTime=ctx.currentTime-offset;source.start(ctx.currentTime,offset);sync();
+ }catch(e){stop();notify('Ses başlatılamadı. WAV olarak indirebilirsin.')}
+}
+function track(){return mixTrack(parts,notes,bpm,voice,beat,pattern)}
+function sing(){if(recording)finishTake();$('audio').pause();let was=playing;index=0;stop();if(!parts.length||was)return;$('roll').scrollLeft=0;sound(track(),true)}
+function solo(i,n,scroll=true){
+ if(!parts.length)return;
+ stop();liveIndex=i;liveNote=n;
+ sound(renderVoice(parts[i],n,.4,voice),false);
+ if(source)focusNote(i,n,scroll);
+}
+function drawRoll(){
+ const roll=$('roll');roll.replaceChildren();
+ parts.forEach((s,i)=>{
+  const col=document.createElement('div');col.className='col';
+  const lane=document.createElement('div');lane.className='lane';lane.tabIndex=0;lane.role='slider';
+  const bar=document.createElement('b');lane.append(bar);const syll=document.createElement('span');syll.textContent=s;
+  col.append(lane,syll);roll.append(col);
+  function place(p){
+   notes[i]=pitches[p];bar.style.bottom=(p*13+1.5)+'px';
+   lane.setAttribute('aria-label',s+' notası');lane.setAttribute('aria-valuemin',0);lane.setAttribute('aria-valuemax',8);lane.setAttribute('aria-valuenow',p);
+   lane.title=label(notes[i]);lane.setAttribute('aria-valuetext',lane.title)
+  }
+  function change(e){
+   const rect=lane.getBoundingClientRect();
+   place(Math.max(0,Math.min(8,Math.floor((rect.bottom-e.clientY)/13))));focusNote(i,notes[i]);
+  }
+  place(pitches.indexOf(notes[i]));
+  let down=false;
+  lane.onpointerdown=e=>{stop();down=true;lane.setPointerCapture(e.pointerId);change(e)};
+  lane.onpointermove=e=>{if(down)change(e)};
+  lane.onpointerup=()=>{down=false;solo(i,notes[i],false)};
+  lane.onpointercancel=()=>down=false;
+  lane.onkeydown=e=>{if(['ArrowDown','ArrowUp','Enter'].includes(e.key)){e.preventDefault();place(Math.min(8,Math.max(0,pitches.indexOf(notes[i])+(e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0))));solo(i,notes[i],false)}};
+  syll.onclick=()=>solo(i,notes[i],false);
+ });
+}
+function readWords(reset=true){
+ stop();index=0;
+ const next=splitWords($('words').value);
+ if(next.length>96)notify('İlk 96 hece çalınacak.');
+ parts=next.slice(0,96);grid=gridFor(parts);
+ const preset=grid===when;
+ $('title').textContent=preset?'Benim Olsana':'Benim melodim';
+ $('artist').textContent=preset?'CRUSH · Batu Cengiz':'Özel vokal';
+ notes=parts.map((s,i)=>!reset&&notes[i]!=null?notes[i]:tune[i%tune.length]);
+ buildCue();drawRoll();focusNote(0,notes[0],true);sync()
+}
+function makeDrums(){
+ $('drums').replaceChildren();
+ pattern.forEach((line,r)=>{
+  const name=document.createElement('span');name.textContent=drums[r];$('drums').append(name);
+  line.forEach((on,i)=>{
+   const b=document.createElement('button');b.setAttribute('aria-label',drums[r]+' '+(i+1));b.setAttribute('aria-pressed',!!on);b.dataset.step=i;
+   b.style.setProperty('--clr',colors[r]);if(i%4===0)b.className='group';
+   b.onclick=()=>{line[i]=1-line[i];b.setAttribute('aria-pressed',!!line[i]);beat=true;remix()};
+   $('drums').append(b)
+  })
+ })
+}
+function remix(){
+ if(!playing){stop();return}
+ const t=(ctx.currentTime-startTime)%source.buffer.duration/source.buffer.duration;
+ const data=track();stop();sound(data,true,t);
+}
+const rows=['QWERTYUIOPĞÜ','ASDFGHJKLŞİ','ZXCVBNMÖÇ'];
+const keyCodes=['KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight','KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote','KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period'];
+const keyboard=new Map();
+let guided=true,held=null,releaseTimer,recording=false,recordStart=null,events=[],takeURL='',lastRandom=-1;
+const randomTexts=['Bugün de çok çalıştık, şimdi biraz dans edelim','Kanka çay hazır mı, ben yine acıktım','Kedim gece üçte konser veriyor','Pazar sabahı alarmı kim kurdu','Ders bitti mi, daha yeni geldim','Şarjım yüzde bir, son bir şarkı daha','Güneş doğana kadar birlikte söyle','Ben bir robotum, biraz da yorgunum'];
+const positions=[7,0,-4];
+function makeKeyboard(){
+ rows.forEach((letters,r)=>{
+  const line=document.createElement('div');line.className='keyrow';$('letters').append(line);
+  [...letters].forEach((letter,j)=>{
+   const b=document.createElement('button'),code=keyCodes[r].split(' ')[j],k=j+positions[r];
+   const note=60+12*Math.floor(k/7)+[0,2,4,5,7,9,11][(k+14)%7];
+   b.textContent=letter;line.append(b);
+   const small=document.createElement('small');b.append(small);
+   keyboard.set(code,{b,small,letter,note});
+   bindPad(b,code);
+  })
+ });
+ bindPad($('space'),'Space');
+}
+function bindPad(b,code){
+ b.onpointerdown=e=>{
+  if(e.button>0)return;
+  e.preventDefault();$('words').blur();b.setPointerCapture(e.pointerId);trigger(code,'p'+e.pointerId);
+ };
+ b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>release('p'+e.pointerId);
+ b.oncontextmenu=e=>e.preventDefault();
+ b.onclick=e=>{if(e.detail===0){trigger(code,'click');release('click')}};
+}
+function chooseMode(on){
+ guided=on;
+ $('auto').setAttribute('aria-pressed',on);$('free').setAttribute('aria-pressed',!on);
+ $('instruction').textContent=on?'Her harf sıradaki heceyi çalar. Sesi uzatmak için basılı tut.':'Her harf farklı bir nota. Boşluk ile hazır melodiden devam et.';
+ keyboard.forEach(({small,b,note,letter})=>{small.textContent=on?'':label(note);small.hidden=on;b.title=on?letter+' · Sıradaki hece':letter+' · '+label(note)});
+}
+function stage(on){
+ stop();document.body.classList.toggle('stage',on);
+ $('perform').setAttribute('aria-pressed',on);$('studio').setAttribute('aria-pressed',!on);
+ if(!on&&recording)finishTake();
+ cue(index);
+}
+function buildCue(){
+ $('cue').replaceChildren();
+ parts.forEach((part,i)=>{const b=document.createElement('button');b.textContent=upper(part);b.onclick=()=>{index=i;trigger('Space','cue');release('cue')};$('cue').append(b)});
+ cue(0);
+}
+function cue(i){
+ const bar=$('cue'),b=bar.children[i];bar.querySelector('.on')?.classList.remove('on');
+ if(b){
+  b.classList.add('on');
+  if(b.offsetLeft<bar.scrollLeft||b.offsetLeft+b.offsetWidth>bar.scrollLeft+bar.clientWidth)bar.scrollLeft=Math.max(0,b.offsetLeft-bar.clientWidth*.24);
+ }
+ $('next').textContent=upper(parts[index]||'—');
+ $('space').disabled=!parts.length;
+}
+function leavePad(){
+ clearTimeout(releaseTimer);
+ if(held){held.b.classList.remove('lit');held=null}
+}
+function endEvent(){
+ const event=events[events.length-1];
+ if(recording&&event&&event.end==null)event.end=Math.min(60,Math.max(event.start+.001,ctx.currentTime-recordStart));
+}
+function trigger(code,id){
+ if(!parts.length){notify('Önce bir söz yaz.');return}
+ if(recording&&recordStart!==null&&(ctx.currentTime-recordStart>=60||events.length>=450))finishTake();
+ const pad=keyboard.get(code);
+ const i=index,n=guided||!pad?notes[i]:pad.note;
+ $('audio').pause();stop();
+ const samples=renderVoice(parts[i],n,.62,voice);
+ liveIndex=i;liveNote=n;
+
+ const b=pad?.b||$('space');
+
+ const loopSamples=Math.max(1,Math.round(rate*31/freq(n+timbres[voice].pitch)));
+ const from=Math.round(.211*rate),to=Math.min(Math.floor(.434*rate),from+loopSamples);
+ const fade=Math.min(240,Math.floor((to-from)/4));
+ for(let j=0;j<fade;j++){
+  const mix=j/fade;
+  samples[to-fade+j]=samples[to-fade+j]*(1-mix)+samples[from-fade+j]*mix;
+ }
+ sound(samples,false);if(!source)return;
+ held={id,b,at:ctx.currentTime};
+ source.loopStart=from/rate;source.loopEnd=to/rate;source.loop=true;
+ b.classList.add('lit');
+ if(recording){
+  if(recordStart===null)recordStart=ctx.currentTime;
+  events.push({start:ctx.currentTime-recordStart,data:samples,from:Math.round(source.loopStart*rate),to:Math.round(source.loopEnd*rate)});
+ }
+ index=(i+1)%parts.length;focusNote(i,n,true);cue(i);
+}
+function release(id){
+ if(!held||held.id!==id||held.released)return;held.released=true;
+ const pad=held;pad.b.classList.remove('lit');
+ const finish=()=>{
+  if(held!==pad||!source)return;
+  held=null;
+  const now=ctx.currentTime,elapsed=now-startTime;
+  const loopLen=source.loopEnd-source.loopStart;
+  const pos=elapsed<source.loopEnd?elapsed:source.loopStart+(elapsed-source.loopStart)%loopLen;
+  const off=Math.min(.45,Math.max(pos,.405));
+  const next=ctx.createBufferSource();next.buffer=source.buffer;next.connect(gain);
+  const prev=source;prev.onended=null;prev.stop();prev.disconnect();
+  source=next;startTime=now-off;
+  const evt=events.at(-1);
+  if(recording&&evt&&evt.end==null){evt.release=now-recordStart;evt.offset=Math.round(off*rate)}
+  next.onended=()=>{if(source===next){endEvent();source=null;liveNote=null;focusNote(index,notes[index],true);sync();cue(index)}};
+  next.start(now,off);
+ };
+ releaseTimer=setTimeout(finish,Math.max(0,100-(ctx.currentTime-held.at)*1000));
+}
+function step(d){if(!parts.length)return;stop();index=(index+d+parts.length)%parts.length;focusNote(index,notes[index],true)}
+function resetPosition(){index=0;stop();$('roll').scrollLeft=0;cue(0)}
+function recordUI(){
+ $('record').setAttribute('aria-pressed',recording);$('record').querySelector('span').textContent=recording?'Bitir':'Kaydet';
+}
+function renderTake(list){
+ const count=Math.max(1,Math.ceil(list.at(-1).end*rate));
+ const out=new Float32Array(count);
+ for(const ev of list){
+  const begin=Math.round(ev.start*rate),len=Math.round((ev.end-ev.start)*rate);
+  const releaseAt=ev.release==null?Infinity:Math.round((ev.release-ev.start)*rate);
+  for(let j=0;j<len&&j+begin<count;j++){
+   const x=j>=releaseAt?ev.offset+j-releaseAt:j<ev.to?j:ev.from+(j-ev.from)%(ev.to-ev.from);
+   out[begin+j]=(ev.data[x]||0)*Math.min(1,(len-j)/100);
+  }
+ }
+ return out;
+}
+function finishTake(){
+ if(!recording)return;
+ stop();recording=false;recordUI();
+ if(!events.length){notify('Kayda başlamak için bir tuşa bas.');return}
+ const output=renderTake(events);if(takeURL)URL.revokeObjectURL(takeURL);
+ takeURL=URL.createObjectURL(wav(output));$('audio').src=takeURL;$('download').href=takeURL;$('take').hidden=false;events=[];notify('Canlı kaydın hazır.');
+}
+$('record').onclick=()=>{
+ if(recording){finishTake();return}
+ $('audio').pause();stop();recordStart=null;events=[];recording=true;recordUI();notify('İlk tuşla kayıt başlar. En fazla 60 saniye.')
+};
+$('audio').onplay=()=>{if(recording)finishTake();stop()};
+$('auto').onclick=()=>chooseMode(true);$('free').onclick=()=>chooseMode(false);
+$('perform').onclick=()=>stage(true);$('studio').onclick=()=>stage(false);
+$('back').onclick=()=>step(-1);$('forward').onclick=()=>step(1);$('rewind').onclick=resetPosition;
+$('clear').onclick=()=>{$('words').value='';readWords();$('words').focus()};
+$('random').onclick=()=>{lastRandom=(lastRandom+1+Math.floor(Math.random()*(randomTexts.length-1)))%randomTexts.length;$('words').value=randomTexts[lastRandom];readWords()};
+$('done').onclick=()=>{$('words').blur();stage(true);$('screen').scrollIntoView({block:'nearest'})};
+$('words').onkeydown=e=>{if(e.key==='Escape'||(e.key==='Enter'&&(e.ctrlKey||e.metaKey))){e.preventDefault();$('done').click()}};
+const keyNames='awsedftgyhujkolp'.split('');
+keyNames.forEach((key,j)=>{
+ const b=document.createElement('button'),note=j+60;
+ if([1,3,6,8,10].includes(note%12)){b.className='black';b.style.left=($('keys').querySelectorAll('button:not(.black)').length/9*100)+'%'}
+ b.dataset.note=note;b.textContent=key.toUpperCase();b.title=label(note);
+ b.onpointerdown=()=>press(note);b.onclick=e=>{if(e.detail===0)press(note)};
+ $('keys').append(b);
+});
+function press(n){if(!parts.length)return;solo(index,n);index=(index+1)%parts.length}
+const isStage=()=>document.body.classList.contains('stage');
+function onKey(e){
+ if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target.isContentEditable||$('sharing').open||e.target.matches('textarea,input:not([type=range]),audio'))return;
+ if(e.target.matches('select'))return;
+ if(e.code==='Escape'){if(recording)finishTake();resetPosition();return}
+ if(isStage()){
+  if(e.code==='Space'||keyboard.has(e.code)){
+   
+   e.preventDefault();if(!e.repeat)trigger(e.code,e.code);return;
+  }
+  if(e.target.matches('input'))return;
+  if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();step(e.code==='ArrowLeft'?-1:1)}
+  if(e.code==='Backspace'){e.preventDefault();resetPosition()}
+ }else if(!e.repeat){
+  if(e.code==='Space'&&!e.target.matches('button')){e.preventDefault();sing();return}
+  const n=keyNames.indexOf(e.key.toLowerCase());if(n>=0){e.preventDefault();press(n+60)}
+ }
+}
+document.addEventListener('keydown',onKey);
+document.addEventListener('keyup',e=>release(e.code));
+function silence(){if(held)stop();if(recording)finishTake()}
+window.addEventListener('blur',silence);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()});
+makeKeyboard();chooseMode(true);
+$('words').oninput=()=>readWords(false);
+$('play').onclick=sing;
+$('restore').onclick=()=>{$('words').value=words;bpm=140;voice=0;$('voice').selectedIndex=0;beat=false;readWords();notify('Benim Olsana yüklendi')};
+$('reset').onclick=()=>{readWords();notify('Melodi sıfırlandı')};
+$('voice').onchange=()=>{$('voice').blur();voice=$('voice').selectedIndex;remix()};
+$('volume').oninput=()=>{if(gain)gain.gain.setTargetAtTime(+$('volume').value/100,ctx.currentTime,.02)};
+$('loop').onclick=()=>{loop=!loop;if(playing)source.loop=loop;sync()};
+$('beat').onclick=()=>{beat=!beat;remix()};
+$('minus').onclick=()=>{bpm=Math.max(60,bpm-5);remix()};
+$('plus').onclick=()=>{bpm=Math.min(190,bpm+5);remix()};
+$('save').onclick=()=>{
+ const url=URL.createObjectURL(wav(track()));const link=document.createElement('a');link.href=url;
+ link.download=grid===when?'Benim-Olsana-Robot.wav':'Hece-Vokal.wav';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)
+};
+const scope=$('scope').getContext('2d');let jaw=0;
+function animate(ms){
+ if(recording&&recordStart!==null){
+  const sec=ctx.currentTime-recordStart;
+  if(sec>=60)finishTake();
+  else $('record').querySelector('span').textContent='Bitir '+showTime(sec)
+ }
+ let amp=0,t=0,pos=0,part=0;
+ if(source){
+  t=Math.max(0,ctx.currentTime-startTime);
+  if(held&&t>=source.loopEnd)t=source.loopStart+(t-source.loopStart)%(source.loopEnd-source.loopStart);
+  else t%=source.buffer.duration;
+  pos=Math.floor(t*rate);
+  for(let j=0;j<240;j+=3)amp+=Math.abs(wave[pos+j]||0)/80;
+  if(playing){
+   const tick=t*bpm/15;
+   while(part<parts.length-1&&grid[part+1]<=tick)part++;
+   if(active!==part)focusNote(part,notes[part],true);
+   $('clock').textContent=showTime(t);
+   const drum=Math.floor(tick)%16;
+   if(beat&&oldBeat!==drum){
+    $('drums').querySelectorAll('.now').forEach(b=>b.classList.remove('now'));
+    $('drums').querySelectorAll('[data-step="'+drum+'"]').forEach(b=>b.classList.add('now'));oldBeat=drum;
+   }
+  }else part=liveIndex;
+ }
+ const openness=/[aeoö]/.test(parts[part]||'')?1:.68;
+ jaw+=.43*(Math.min(1,amp*3.6)*openness-jaw);
+ $('jaw').setAttribute('transform','rotate('+(jaw*10)+' 167 279)');
+ $('waves').style.opacity=.35+jaw;
+ $('throat').style.opacity=.58+jaw*.6;
+ $('bot').setAttribute('transform','translate(0 '+(Math.sin(ms*.002)*2-jaw*3)+') rotate('+(-jaw*2)+' 170 360)');
+ scope.clearRect(0,0,320,86);scope.beginPath();scope.strokeStyle='#80e5ef';scope.lineWidth=2;
+ for(let x=0;x<320;x++){
+  const y=43+(source?(wave[pos+x]||0)*40:Math.sin(x*.12+ms*.002)*Math.sin(x*.023)*7);
+  scope.lineTo(x,y)
+ }
+ scope.stroke();requestAnimationFrame(animate)
+}
+const online=/^https?:$/.test(location.protocol);
+function pack(){
+ const json=JSON.stringify({t:$('words').value.slice(0,400),n:notes,b:bpm,v:voice,r:beat,p:pattern,g:guided});
+ return btoa(Array.from(new TextEncoder().encode(json),b=>String.fromCharCode(b)).join('')).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
+}
+function unpack(encoded){
+ if(!encoded||encoded.length>6000)return;
+ try{
+  const x=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(encoded.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))));
+  if(typeof x.t!=='string'||x.t.length>400||!Array.isArray(x.n)||x.n.length>96||!x.n.every(n=>pitches.includes(n)))throw Error();
+  if(Number.isInteger(x.b)&&x.b>=60&&x.b<=190)bpm=x.b;
+  if([0,1,2].includes(x.v))voice=x.v;
+  if(Array.isArray(x.p)&&x.p.length===3&&x.p.every(r=>Array.isArray(r)&&r.length===16&&r.every(n=>n===0||n===1)))pattern=x.p;
+  $('words').value=x.t;$('voice').selectedIndex=voice;notes=x.n;beat=x.r===true;chooseMode(x.g!==false)
+ }catch{notify('Paylaşılan melodi açılamadı.')}
+}
+$('share').onclick=()=>{
+ if(recording)finishTake();
+ stop();$('copyApp').hidden=$('copySong').hidden=!online;
+ $('shareText').hidden=true;
+ $('shareHelp').textContent=online?'Uygulamayı tek başına veya kendi sözlerin ve ayarlarınla paylaş. Canlı ses kaydı bağlantıya eklenmez.':'Dosya, ekrandaki sözleri ve ayarları içerir. Arkadaşların dosyayı bilgisayarda tarayıcıyla açıp hemen çalabilir.';
+ $('sendFile').textContent='Sözlerimle HTML indir';$('sharing').showModal()
+};
+$('dismiss').onclick=()=>$('sharing').close();
+async function copyLink(withSong){
+ const url=location.origin+location.pathname+(withSong?'#s='+pack():'');
+ try{await navigator.clipboard.writeText(url);$('sharing').close();notify('Bağlantı kopyalandı.')}
+ catch{$('shareText').hidden=false;$('shareText').value=url;$('shareText').select();$('shareHelp').textContent='Bağlantıyı seçip kopyalayabilirsin.'}
+}
+$('copyApp').onclick=()=>copyLink(false);$('copySong').onclick=()=>copyLink(true);
+$('sendFile').onclick=()=>{
+ const html=template.replace(/<meta name="hece-data" content="[^"]*">/,'<meta name="hece-data" content="'+pack()+'">');
+ const a=document.createElement('a');const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));a.href=url;a.download='Hece-Canli.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);$('sharing').close()
+};
+$('words').value=words;
+unpack(location.hash.startsWith('#s=')?location.hash.slice(3):document.querySelector('meta[name=hece-data]')?.content);
+makeDrums();readWords(false);requestAnimationFrame(animate);
+
+
+</script></body></html>
