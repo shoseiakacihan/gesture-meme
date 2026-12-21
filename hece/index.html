@@ -83,6 +83,28 @@ button,a{-webkit-tap-highlight-color:transparent}#letters button,.bottom button{
 @media(max-width:800px){#openSongs{height:52px;margin-top:9px;gap:10px;padding:0 12px}#openSongs>.ic{width:21px}.songInfo strong{font-size:15px}.songInfo small{font-size:12px}.transport{padding:8px 0}.stage #scene{height:clamp(153px,26svh,255px)}}
 @media(max-width:550px){#songTotal{display:none}#songs{padding:13px 12px 0;max-height:94dvh}#songs h2{font-size:19px}.finder{margin:10px 0}.genreBtn{padding:0 10px}#genres{gap:5px;padding-bottom:10px}.entry{padding:0 3px}.cover{width:35px;height:37px}.pick{gap:10px;min-height:77px}.entry .heart{width:34px}#shuffleSongs{padding:0 10px;font-size:13px}#shuffleSongs .ic{display:none}.searchWrap{padding:0 8px;gap:6px}.searchWrap .ic{width:16px}#searchSongs::placeholder{font-size:13px}.pickLabel{gap:4px;padding-left:10px}}
 @media(max-height:490px){#songs{padding-top:6px}.finder{margin:5px 0}#songs .credit{display:none}#genres{padding-bottom:5px}#songList{min-height:66px}}
+.songbar{display:flex;align-items:stretch;gap:9px;margin-top:14px}
+.songbar #openSongs{margin:0;min-width:0;flex:1}
+#editLyrics{height:auto;color:var(--cyan);background:#10232a;border:1px solid #25454e;border-radius:11px}
+#editLyrics:hover{border-color:var(--cyan)}
+#verseBox{width:min(510px,94vw)}
+#verseBox label{display:block;margin:17px 0 8px;color:#c9d1dd;line-height:1.45;font-size:15px}
+#newVerse{height:min(32vh,245px);max-height:46vh;line-height:1.5}
+#verseCount,#lyricMeta{font:12px var(--mono);color:#aebcca}
+#applyVerse{background:var(--lime);color:#141c09;border:none}
+#saveLyrics{padding:0 11px;height:32px;font-size:13px;color:var(--cyan)}
+.saveRow{margin-top:9px;flex-wrap:wrap;gap:6px}#defaultLyrics{font-size:12px}
+#lengthWarning{font-size:14px;color:#ff9c88}
+#lineView{display:flex;align-items:center;background:#0b1116;border:1px solid #28363f;border-radius:8px;margin:0 0 10px;min-height:44px;padding:4px;gap:6px}
+#lineView button{background:transparent;border:none;color:var(--cyan);width:34px;flex:none;padding:0;font-size:23px;height:36px}
+#lineView button:hover{background:#20323a}#lineView button:disabled{opacity:.25}
+.nowLine{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;min-width:0}
+#lineCount{flex:none;color:var(--cyan);font:12px var(--mono)}
+#lineText{color:#ecf5fc;font-size:15px;text-align:center;overflow-wrap:anywhere;max-height:4.5em;overflow:auto;line-height:1.4}
+#msg{text-align:center}
+@media(max-width:800px){.songbar{margin-top:8px;gap:6px}#editLyrics{font-size:13px;padding:0 10px}#editLyrics svg{display:none}.nowLine{gap:6px}#lineView{gap:0;margin-bottom:7px;padding:2px}#lineView button{width:28px}#lineText{font-size:14px}}
+@media(max-width:550px){.songbar #openSongs{padding:0 9px;gap:7px}.songbar .pickLabel{padding-left:7px;font-size:13px;gap:1px}.songbar #openSongs>.ic{display:none}.songInfo strong{font-size:14px}.songInfo small{font-size:11px}#lyricMeta{font-size:11px}#verseBox{padding:16px}.saveRow #saveLyrics{padding:0 8px}#genres .genreBtn{font-size:12px;padding:0 9px}}
+@media(max-width:385px){#editLyrics{padding:0 7px;font-size:12px}#lyricMeta{display:none}.songbar .pickLabel svg{display:none}}
 </style>
 <body class="stage">
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
@@ -97,11 +119,11 @@ button,a{-webkit-tap-highlight-color:transparent}#letters button,.bottom button{
 <button id="share"><svg class="ic" viewBox="0 0 24 24"><path d="M8 9 16 5M8 15l8 4"/><circle cx="5" cy="12" r="3"/><circle cx="18" cy="4" r="3"/><circle cx="18" cy="20" r="3"/></svg>Paylaş</button>
 <button id="save" title="Düzenlenen şarkıyı WAV olarak indir"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>WAV indir</button></div></header>
 <main class="wrap">
-<button id="openSongs" aria-haspopup="dialog" aria-controls="songs">
+<div class="songbar"><button id="openSongs" aria-haspopup="dialog" aria-controls="songs">
 <svg class="ic" viewBox="0 0 24 24"><path d="M2 5h12M2 11h8M2 17h5M18 16V4l4 2"/><ellipse cx="14.5" cy="17.5" rx="3.5" ry="3"/></svg>
 <span class="songInfo"><strong id="currentSong">Benim Olsana</strong><small id="currentArtist">CRUSH · Batu Cengiz</small></span>
 <span id="songTotal"></span><span class="pickLabel">Şarkı seç<svg viewBox="0 0 24 24" class="ic"><path d="m6 9 6 6 6-6"/></svg></span>
-</button>
+</button><button id="editLyrics" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4M4 20h16"/></svg>Nakarat ekle</button></div>
 <div class="transport row">
 <div class="tabs"><button id="perform" aria-pressed="true">Canlı</button><button id="studio" aria-pressed="false">Stüdyo</button></div>
 <button id="play"><svg width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M2 1L15 8 2 15Z"/></svg><span>Söyle</span></button>
@@ -166,7 +188,8 @@ button,a{-webkit-tap-highlight-color:transparent}#letters button,.bottom button{
 </section>
 <div class="edit">
 <section class="lyrics"><div class="row"><h2><label for="words">Şarkı sözleri</label></h2><span id="count"></span><button class="plain right" id="restore"><svg class="ic"><use href="#refresh"/></svg><span id="restoreLabel">Yenile</span></button></div>
-<textarea id="words" maxlength="400" spellcheck="false" placeholder="Robotun söyleyeceği sözleri yaz…"></textarea>
+<textarea id="words" maxlength="2000" spellcheck="false" placeholder="Robotun söyleyeceği sözleri yaz…"></textarea>
+<p id="lengthWarning" hidden>640 heceyi aştın. Çalmak için metni kısalt.</p><div class="row saveRow"><span id="lyricMeta"></span><button class="plain" id="defaultLyrics" hidden>Aslına dön</button><button class="right" id="saveLyrics">Sözleri kaydet</button></div>
 <div class="row presets">
 <button id="random">Rastgele söz</button>
 <button id="clear">Temizle</button>
@@ -177,7 +200,9 @@ button,a{-webkit-tap-highlight-color:transparent}#letters button,.bottom button{
 <div class="row options"><div class="tabs"><button id="auto" aria-pressed="true">Hazır melodi</button><button id="free" aria-pressed="false">Serbest</button></div>
 <button id="record" class="right" aria-pressed="false"><i></i><span>Kaydet</span></button></div>
 <p id="instruction"></p>
-<div id="cue" aria-label="Hece sırası"></div>
+<div id="lineView" hidden>
+<button id="prevLine" aria-label="Önceki satır">‹</button><div class="nowLine"><span id="lineCount"></span><span id="lineText"></span></div><button id="nextLine" aria-label="Sonraki satır">›</button>
+</div><div id="cue" aria-label="Hece sırası"></div>
 <div id="letters" aria-label="Bilgisayar klavyesi"></div>
 <div class="row bottom"><button id="back" aria-label="Bir hece geri" title="Bir hece geri"><svg class="ic" viewBox="0 0 24 24"><path d="M5 5v14M19 5 8 12l11 7Z"/></svg></button><button id="space"><span class="desktop">Boşluk</span><b id="next">TE</b><span>Sonraki hece</span></button><button id="forward" title="Bir hece atla" aria-label="Bir hece atla"><svg class="ic" viewBox="0 0 24 24"><path d="M19 5v14M5 5l11 7L5 19Z"/></svg></button></div>
 <div id="take" hidden><audio controls id="audio"></audio><a id="download" download="Hece-Canli.wav">WAV indir</a></div>
@@ -188,12 +213,18 @@ button,a{-webkit-tap-highlight-color:transparent}#letters button,.bottom button{
 <section class="rhythm"><div class="row"><h2>Ritim</h2><button id="beat" aria-label="Ritim" aria-pressed="false" class="switch"></button><span class="hint right">16 adım</span></div><div id="drums"></div></section>
 </div></div>
 <section class="piano"><div class="row"><h2>Piyano</h2><span class="hint">Her tuş bir sonraki heceyi söyler</span></div><div id="keys"></div></section>
+<dialog id="verseBox" aria-labelledby="editHeading">
+<div class="row"><h2 id="editHeading">Nakarat</h2><button id="dismissVerse" class="plain right" aria-label="Vazgeç">✕</button></div>
+<label for="newVerse">Nakaratı buraya yapıştır. Her satırı ayrı yazabilirsin.</label>
+<textarea id="newVerse" placeholder="Şarkı sözlerini yaz veya yapıştır…" spellcheck="false"></textarea>
+<p id="verseInfo"></p><div class="row"><span id="verseCount"></span><button id="applyVerse" class="right"><span id="editSave">Bu cihazda kaydet</span></button></div>
+</dialog>
 <dialog id="songs" aria-labelledby="songHeading">
 <div class="row"><h2 id="songHeading">Şarkı listesi</h2><span id="total" aria-live="polite"></span><button class="plain right" id="closeSongs" aria-label="Listeyi kapat" autofocus>✕</button></div>
 <div class="row finder"><label class="searchWrap"><svg class="ic" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="searchSongs" type="search" aria-label="Şarkı, sanatçı veya söz ara" placeholder="Şarkı, sanatçı veya söz ara" autocomplete="off" spellcheck="false"></label>
 <button id="shuffleSongs" title="Listeden rastgele seç"><svg class="ic" viewBox="0 0 24 24"><path d="M3 5h2c6 0 8 14 14 14h2m-3-3 3 3-3 3M3 19h2c2 0 3-1 5-4m4-6c2-3 3-4 5-4h2m-3-3 3 3-3 3"/></svg>Rastgele</button></div>
 <div id="genres" role="group" aria-label="Türler"></div><div id="songList"></div>
-<p class="credit">Kısa sözler · HECE için hazırlanmış robot melodileri</p>
+<p class="credit">Uzun bölümler 50 hece veya daha fazla söz içerir.</p>
 </dialog>
 <dialog id="sharing"><div class="row"><h2>Arkadaşlarınla paylaş</h2><button id="dismiss" class="plain right" aria-label="Kapat">✕</button></div>
 <p id="shareHelp"></p><button id="copyApp">Uygulama linkini kopyala</button><button id="copySong">Sözlerim ve melodimle kopyala</button><input readonly id="shareText" hidden aria-label="Kopyalanacak bağlantı"><button id="sendFile">Uygulamayı dosya olarak indir</button></dialog>
@@ -284,8 +315,8 @@ function percussion(row,dur){
  }
  return data;
 }
-function mixTrack(parts,notes,bpm,voice,beat,pattern){
- const grid=gridFor(parts),step=15/bpm,total=grid[grid.length-1];
+function mixTrack(parts,notes,bpm,voice,beat,pattern,grid=gridFor(parts)){
+ const step=15/bpm,total=grid[grid.length-1];
  const track=new Float32Array(Math.round(total*step*rate));
  const add=(buffer,offset)=>{for(let i=0;i<Math.min(buffer.length,track.length-offset);i++)track[i+offset]+=buffer[i]};
  const drums=pattern.map((_,i)=>percussion(i,.29));
@@ -307,21 +338,21 @@ function wav(data){
 const words="Telefonu kapattın\nBi’ kusur işlemedim de sen iyice abarttın\nYok mu bi’ tane artım?";
 const tune=[69,69,72,71,71,69,66, 64,67,67,69,67,66,64,64,67,69,67,66,64,66,64, 69,69,72,71,69,66,64];
 const when=[0,1.5,3,5,8,10,12, 16,18,20,22,24,26,28,30,32,34,36,38,40,42,44, 48,50,52,54,56,58,60,64];
-function gridFor(p){
- const song=songFor(p);
- if(song?.id===0)return when;
- if(song){
+function gridFor(p,song=songFor(p),lyrics=song?.lyrics||''){
+ if(song?.id===0&&p.join(' ')===song.signature)return when;
+
+ if(song||lyrics.includes('\n')){
   const grid=[0], ends=new Set();let n=0;
-  for(const line of song.lyrics.split('\n')){n+=splitWords(line).length;ends.add(n)}
+  for(const line of lyrics.split('\n')){n+=splitWords(line).length;ends.add(n)}
   p.forEach((s,i)=>{
-   const step=ends.has(i+1)?4:song.genre==='Rap'?[1.5,1.5,2,2][i%4]:2;
+   const step=ends.has(i+1)?4:song?.genre==='Rap'?[1.5,1.5,2,2][i%4]:2;
    grid.push(grid[i]+step);
   });
   return grid;
  }
  return Array.from({length:p.length+1},(_,i)=>2*i);
 }
-// Kısa bölümler için HECE'ye özel nota dizileri ve çalma hızları.
+// HECE'ye özel nota dizileri ve çalma hızları.
 const catalog=[
  ['Benim Olsana','CRUSH · Batu Cengiz','Pop',140,'',words],
  ['İllüzyon','CRUSH & Edis','Pop',122,'24567546432','İzlediğin tek şey yapacağım bir sonraki hamleyse'],
@@ -369,15 +400,15 @@ const catalog=[
  ['Sen Affetsen Ben Affetmem','Bergen','Arabesk',90,'65675432','Sen affetsen ben affetmem'],
  ['Bana Sor','Ferdi Tayfur','Arabesk',86,'44567654543421','Uykusuz gecelerin sabahını bana sor'],
  ['Ankara’nın Bağları','Ankara','Türkü',139,'445454324454321','Ankara’nın bağları da\nBüklüm büklüm yolları'],
- ['Üsküdar’a Gider İken','İstanbul','Türkü',114,'245464324654321','Üsküdar’a gider iken aldı da bir yağmur'],
- ['Çökertme','Bodrum','Türkü',111,'4567654543232121','Çökertmeden çıktım da Halilim\nAman başım selamet'],
- ['Çanakkale Türküsü','Geleneksel','Türkü',84,'2244565432144545654321','Çanakkale içinde aynalı çarşı\nAna ben gidiyom düşmana karşı'],
- ['Gesi Bağları','Kayseri','Türkü',88,'456754543214465454321','Gesi bağlarında dolanıyorum\nYitirdim yarimi aman aranıyorum'],
+ ['Üsküdar’a Gider İken','İstanbul','Türkü',114,'245464324654321',"Üsküdar’a gider iken aldı da bir yağmur\nKâtibimin setresi uzun, eteği çamur\nKâtip uykudan uyanmış, gözleri mahmur\nKâtip benim ben kâtibin, el ne karışır\nKâtibime kolalı da gömlek ne güzel yaraşır\n\nÜsküdar’a gider iken bir mendil buldum\nMendilimin içine de lokum doldurdum\nKâtibimi arar iken yanımda buldum\nKâtip benim ben kâtibin, el ne karışır\nKâtibime kolalı da gömlek ne güzel yaraşır"],
+ ['Çökertme','Bodrum','Türkü',111,'4567654543232121',"Çökertmeden çıktım da Halilim\nAman başım selamet\nBitez de yalısına varmadan Halilim\nAman koptu kıyamet\n\nArkadaşım İbrahim Çavuş\nAllah’ıma emanet\nBurası da Aspat değil Halilim\nAman Bitez yalısı\nCiğerime ateş saldı\nAman kurşun yarası"],
+ ['Çanakkale Türküsü','Geleneksel','Türkü',84,'2244565432144545654321',"Çanakkale içinde aynalı çarşı\nAna ben gidiyom düşmana karşı\nOf gençliğim eyvah\n\nÇanakkale içinde bir uzun selvi\nKimimiz nişanlı kimimiz evli\nOf gençliğim eyvah\n\nÇanakkale içinde vurdular beni\nÖlmeden mezara koydular beni\nOf gençliğim eyvah\n\nÇanakkale üstünü duman bürüdü\nOn üçüncü fırka harbe yürüdü\nOf gençliğim eyvah"],
+ ['Gesi Bağları','Kayseri','Türkü',88,'456754543214465454321',"Gesi bağlarında dolanıyorum\nYitirdim yarimi aman aranıyorum\nBir çift selamına güveniyorum\n\nGel otur yanıma, hallerimi söyleyim\nDerdimden anlamaz, ben o yari neyleyim\n\nGesi bağlarında üç top gülüm var\nHey Allah’tan korkmaz sana bana ölüm var\nÖlüm varsa bu dünyada zulüm var\n\nAtma garip anam beni dağlar ardına\nKimseler yanmasın anam yansın derdime"],
  ['Kara Tren','Türk halk müziği','Türkü',91,'55465434321','Kara tren gecikir belki hiç gelmez'],
- ['Fidayda','Ankara','Türkü',142,'4542455454265432','Fidayda da Ankaralım fidayda\nBeş yüz altın yedirdim bir ayda'],
- ['Yemen Türküsü','Geleneksel','Türkü',82,'24565454321','Havada bulut yok bu ne dumandır'],
+ ['Fidayda','Ankara','Türkü',142,'4542455454265432',"Aman bulguru kaynadırlar\nSerine yayladırlar\nBizde âdet böyledir\nGüzeli ağladırlar\n\nFidayda da Ankaralım fidayda\nBeş yüz altın yedirdim bir ayda\nGitti de gelmedi ne fayda\nFidayda da Ankaralım fidayda"],
+ ['Yemen Türküsü','Geleneksel','Türkü',82,'24565454321',"Havada bulut yok bu ne dumandır\nMahlede ölü yok bu ne figandır\nŞu Yemen elleri ne de yamandır\n\nAh o Yemen’dir, gülü çemendir\nGiden gelmiyor, acep nedendir\nBurası Muş’tur, yolu yokuştur\nGiden gelmiyor, acep ne iştir\n\nKışlanın önünde redif sesi var\nBakın çantasında acep nesi var\nBir çift kundurayla bir de fesi var\n\nAh o Yemen’dir, gülü çemendir\nGiden gelmiyor, acep nedendir\nBurası Muş’tur, yolu yokuştur\nGiden gelmiyor, acep ne iştir"],
  ['Çayeli’nden Öteye','Karadeniz','Türkü',150,'45656454565432','Çayeli’nden öteye gidelum yali yali'],
- ['İzmir’in Kavakları','Ege','Türkü',105,'24545654543210','İzmir’in kavakları\nDökülür yaprakları']
+ ['İzmir’in Kavakları','Ege','Türkü',105,'24545654543210',"İzmir’in kavakları\nDökülür yaprakları\nBize de derler Çakıcı\nYakarız konakları\n\nSelvim senden uzun yok\nYaprağında düzüm yok\nKamalı da zeybek vuruldu\nÇakıcı’ya sözüm yok"]
 ].map(([name,artist,genre,tempo,sequence,lyrics],id)=>({id,name,artist,genre,tempo,sequence,lyrics,signature:splitWords(lyrics).join(' ')}));
 const byLyrics=new Map(catalog.map(s=>[s.signature,s]));
 function songFor(p){return byLyrics.get(p.join(' '))}
@@ -407,6 +438,103 @@ for(let i=0;i<13;i++){
  throat+='<ellipse rx="19" ry="5" stroke="hsl('+(39-3*i+360)%360+' 95% 70%)" transform="translate('+(257-53*Math.cos(t))+' '+(322-41*Math.sin(t))+') rotate('+(90*i/12)+')" opacity=".87"/>';
 }
 $('mesh').innerHTML=mesh;$('neck').innerHTML=neck;$('throat').innerHTML=throat;
+const maxLetters=2000,maxParts=640;
+const localLyrics=new Map();
+const storageKey=s=>'hece:lyrics:v1:'+s.id;
+const isValidText=t=>typeof t==='string'&&t.length<=maxLetters&&splitWords(t).length>0&&splitWords(t).length<=maxParts;
+for(const song of catalog){
+ try{
+  const saved=JSON.parse(localStorage.getItem(storageKey(song))||'null');
+  if(saved?.name===song.name&&isValidText(saved.text))localLyrics.set(song.id,saved.text);
+ }catch{}
+}
+const lyricsOf=s=>localLyrics.get(s.id)??s.lyrics;
+const isLong=s=>splitWords(lyricsOf(s)).length>=50;
+let boundSong=null,lines=[],visibleLine=-1;
+function buildLines(){
+ const raw=$('words').value.split(/\r?\n/);lines=[];visibleLine=-1;
+ let cursor=0;
+ for(const line of raw){
+  const count=splitWords(line).length;
+  if(!count)continue;
+  lines.push({start:cursor,end:cursor+count,text:line.trim()});cursor+=count;
+ }
+ $('lineView').hidden=lines.length<2;
+}
+function showLine(i){
+ const pos=lines.findIndex(l=>i>=l.start&&i<l.end);
+ if(pos<0||visibleLine===pos)return;
+ visibleLine=pos;
+ $('lineCount').textContent=(pos+1)+' / '+lines.length;
+ $('lineText').textContent=lines[pos].text;
+ $('prevLine').disabled=pos===0;$('nextLine').disabled=pos===lines.length-1;
+}
+function jumpLine(delta){
+ const line=lines[visibleLine+delta];if(!line)return;
+ stop();index=line.start;focusNote(index,notes[index],true);
+}
+$('prevLine').onclick=()=>jumpLine(-1);
+$('nextLine').onclick=()=>jumpLine(1);
+function updateEditor(){
+ const s=currentSong;
+ const saved=s&&localLyrics.has(s.id);
+ $('editLyrics').hidden=!s;
+ $('saveLyrics').disabled=!s||!parts.length||$('words').value===lyricsOf(s)||!isValidText($('words').value);
+ $('defaultLyrics').hidden=!saved;
+ $('lyricMeta').textContent=s?(saved?'Bu cihazda kayıtlı':'Bu şarkıya özel'):'';
+ $('editHeading').textContent=s?.name||'Nakarat';
+ $('editSave').textContent=saved?'Güncelle':'Bu cihazda kaydet';
+}
+function storeLyrics(song,text){
+ try{
+  if(text===song.lyrics){
+   localStorage.removeItem(storageKey(song));localLyrics.delete(song.id)
+  }else{
+   localStorage.setItem(storageKey(song),JSON.stringify({name:song.name,text}));
+   localLyrics.set(song.id,text)
+  }
+  return true
+ }catch{return false}
+}
+function saveCurrent(){
+ const text=$('words').value;
+ if(!currentSong||!isValidText(text))return;
+ if(!storeLyrics(currentSong,text)){notify('Tarayıcı kayda izin vermedi. Paylaş menüsünden dosya indirebilirsin.');return}
+ updateEditor();notify('Sözler bu cihazda kaydedildi.');
+}
+$('saveLyrics').onclick=saveCurrent;
+$('defaultLyrics').onclick=()=>{
+ if(!currentSong||!localLyrics.has(currentSong.id))return;
+ if(!window.confirm('Bu cihazdaki kayıtlı sözler silinsin ve listedeki sürüme dönülsün mü?'))return;
+ if(storeLyrics(currentSong,currentSong.lyrics))chooseSong(currentSong);
+ else notify('Kayıt silinemedi.');
+};
+const verseBox=$('verseBox');
+function validateVerse(){
+ const text=$('newVerse').value;
+ const n=splitWords(text).length;
+ $('verseCount').textContent=n+' / '+maxParts+' hece';
+ $('verseInfo').textContent=n>maxParts?'Metni kısalt. En fazla '+maxParts+' hece çalınabilir.':text.length>maxLetters?'Metni kısalt. En fazla '+maxLetters+' karakter kaydedilebilir.':'Bu tarayıcıda saklanır. Paylaş menüsünden sözlerinle birlikte bağlantı oluşturabilirsin.';
+ $('applyVerse').disabled=!isValidText(text);
+}
+$('editLyrics').onclick=()=>{
+ if(!currentSong)return;
+ if(recording)finishTake();
+ stop();$('audio').pause();
+ $('newVerse').value=$('words').value;validateVerse();
+ verseBox.showModal();$('newVerse').focus();$('newVerse').select();
+};
+$('newVerse').oninput=validateVerse;
+$('dismissVerse').onclick=()=>verseBox.close();
+$('applyVerse').onclick=()=>{
+ const s=currentSong,text=$('newVerse').value.trim();
+ if(!s||!isValidText(text))return;
+ const stored=storeLyrics(s,text);
+ boundSong=s;$('words').value=text;readWords();resetPosition();
+ verseBox.close();$('editLyrics').blur();
+ notify(stored?'Sözler kaydedildi.':'Sözler yüklendi ama cihazda saklanamadı.');
+};
+
 const pitches=[60,62,64,66,67,69,71,72,74];
 const drums=['Kick','Snare','Hi-hat'],colors=['#ff9669','#c094ff','#64d4e4'];
 let pattern=['1000001000100000','0000100000001000','1010101010101011'].map(p=>[...p].map(Number));
@@ -414,7 +542,7 @@ let parts=[],notes=[],grid=[],bpm=140,voice=0,beat=false,loop=false,index=0;
 let ctx,gain,source,startTime,wave,liveNote=null,liveIndex=0,playing=false,active=-1,oldBeat=-1;
 const upper=s=>s.toLocaleUpperCase('tr');
 const showTime=t=>Math.floor(t/60)+':'+String(Math.floor(t)%60).padStart(2,'0');
-const duration=()=>grid[grid.length-1]*15/bpm;
+const duration=()=>(grid[grid.length-1]||0)*15/bpm;
 let msgTimer;
 function notify(s){$('msg').textContent=s;clearTimeout(msgTimer);msgTimer=setTimeout(()=>$('msg').textContent='',2000)}
 function sync(){
@@ -440,7 +568,7 @@ function focusNote(i,n,scroll=false){
  if(scroll&&el&&(el.offsetLeft<roll.scrollLeft||el.offsetLeft+el.offsetWidth>roll.scrollLeft+roll.clientWidth))roll.scrollLeft=el.offsetLeft-roll.clientWidth*.25;
  $('keys').querySelector('.lit')?.classList.remove('lit');
  if(source)$('keys').querySelector('[data-note="'+n+'"]')?.classList.add('lit');
- active=i;cue(i);
+ active=i;cue(i);showLine(i);
 }
 function stop(){
  endEvent();leavePad();
@@ -460,7 +588,7 @@ function sound(data,isSong,fraction=0){
   wave=data;playing=isSong;active=-1;const offset=fraction*buf.duration;startTime=ctx.currentTime-offset;source.start(ctx.currentTime,offset);sync();
  }catch(e){stop();notify('Ses başlatılamadı. WAV olarak indirebilirsin.')}
 }
-function track(){return mixTrack(parts,notes,bpm,voice,beat,pattern)}
+function track(){return mixTrack(parts,notes,bpm,voice,beat,pattern,grid)}
 function sing(){if(recording)finishTake();$('audio').pause();let was=playing;index=0;stop();if(!parts.length||was)return;$('roll').scrollLeft=0;sound(track(),true)}
 function solo(i,n,scroll=true){
  if(!parts.length)return;
@@ -497,9 +625,14 @@ function drawRoll(){
 function readWords(reset=true){
  stop();index=0;
  const next=splitWords($('words').value);
- if(next.length>96)notify('İlk 96 hece çalınacak.');
- parts=next.slice(0,96);grid=gridFor(parts);
- const preset=songFor(parts);
+ if(next.length>maxParts)notify('Metin çok uzun. En fazla '+maxParts+' hece çalınabilir.');
+ parts=next.length>maxParts?[]:next;
+ const preset=boundSong||songFor(parts);
+ currentSong=preset;
+ grid=gridFor(parts,preset,$('words').value);
+ buildLines();
+ $('lengthWarning').hidden=next.length<=maxParts;
+ $('copySong').disabled=$('sendFile').disabled=next.length>maxParts;
  updateTitle();
  notes=parts.map((s,i)=>!reset&&notes[i]!=null?notes[i]:defaultNote(preset,i));
  buildCue();drawRoll();focusNote(0,notes[0],true);sync()
@@ -666,7 +799,7 @@ $('auto').onclick=()=>chooseMode(true);$('free').onclick=()=>chooseMode(false);
 $('perform').onclick=()=>stage(true);$('studio').onclick=()=>stage(false);
 $('back').onclick=()=>step(-1);$('forward').onclick=()=>step(1);$('rewind').onclick=resetPosition;
 $('clear').onclick=()=>{$('words').value='';readWords();$('words').focus()};
-$('random').onclick=()=>{lastRandom=(lastRandom+1+Math.floor(Math.random()*(randomTexts.length-1)))%randomTexts.length;$('words').value=randomTexts[lastRandom];readWords()};
+$('random').onclick=()=>{boundSong=null;lastRandom=(lastRandom+1+Math.floor(Math.random()*(randomTexts.length-1)))%randomTexts.length;$('words').value=randomTexts[lastRandom];readWords()};
 $('done').onclick=()=>{$('words').blur();stage(true);$('screen').scrollIntoView({block:'nearest'})};
 $('words').onkeydown=e=>{if(e.key==='Escape'||(e.key==='Enter'&&(e.ctrlKey||e.metaKey))){e.preventDefault();$('done').click()}};
 const keyNames='awsedftgyhujkolp'.split('');
@@ -680,7 +813,7 @@ keyNames.forEach((key,j)=>{
 function press(n){if(!parts.length)return;solo(index,n);index=(index+1)%parts.length}
 const isStage=()=>document.body.classList.contains('stage');
 function onKey(e){
- if(libraryDialog.open||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target.isContentEditable||$('sharing').open||e.target.matches('textarea,input:not([type=range]),audio'))return;
+ if(verseBox.open||libraryDialog.open||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target.isContentEditable||$('sharing').open||e.target.matches('textarea,input:not([type=range]),audio'))return;
  if(e.target.matches('select'))return;
  if(e.code==='Escape'){if(recording)finishTake();resetPosition();return}
  if(isStage()){
@@ -704,13 +837,13 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()})
 makeKeyboard();chooseMode(true);
 $('words').oninput=()=>readWords(false);
 $('play').onclick=sing;
-const libraryDialog=$('songs'),genreNames=['Tümü','Favoriler',...new Set(catalog.map(s=>s.genre))];
+const libraryDialog=$('songs'),genreNames=['Tümü','Uzun','Kayıtlı','Favoriler',...new Set(catalog.map(s=>s.genre))];
 const palette={Pop:'#c0fa56',Rap:'#ff9e74',Rock:'#78dcf2',Arabesk:'#f794be','Türkü':'#c9a4ff'};
 const fold=s=>s.toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');
 let favorites=new Set(),genre='Tümü',currentSong=null;
 try{const ids=JSON.parse(localStorage.getItem('hece:favs:v1')||'[]');if(Array.isArray(ids))favorites=new Set(ids.filter(id=>catalog[id]?.id===id))}catch{}
 function updateTitle(){
- currentSong=songFor(parts);
+ updateEditor();
  $('title').textContent=currentSong?.name||'Benim melodim';
  $('artist').textContent=currentSong?.artist||'Özel vokal';
  $('currentSong').textContent=currentSong?.name||'Benim melodim';
@@ -723,7 +856,7 @@ function chooseSong(song){
  if(!song)return;
  if(recording)finishTake();
  $('audio').pause();stop();
- $('words').value=song.lyrics;bpm=song.tempo;
+ boundSong=song;$('words').value=lyricsOf(song);bpm=song.tempo;
  chooseMode(true);readWords();resetPosition();
  if(libraryDialog.open)libraryDialog.close();
  $('words').blur();$('openSongs').blur();
@@ -731,8 +864,8 @@ function chooseSong(song){
 }
 function matches(){
  const q=fold($('searchSongs').value);
- return catalog.filter(s=>(genre==='Tümü'||(genre==='Favoriler'?favorites.has(s.id):s.genre===genre))&&
- (!q||[s.name,s.artist,s.lyrics,s.genre,s.name+s.artist,s.artist+s.name].some(x=>fold(x).includes(q))));
+ return catalog.filter(s=>(genre==='Tümü'||(genre==='Uzun'?isLong(s):genre==='Kayıtlı'?localLyrics.has(s.id):genre==='Favoriler'?favorites.has(s.id):s.genre===genre))&&
+ (!q||[s.name,s.artist,lyricsOf(s),s.genre,s.name+s.artist,s.artist+s.name].some(x=>fold(x).includes(q))));
 }
 function el(tag,cls,txt){
  const node=document.createElement(tag);node.className=cls;
@@ -757,13 +890,13 @@ function renderList(reset=true){
  list.replaceChildren();
  $('total').textContent=rows.length+' / '+catalog.length;
  $('shuffleSongs').disabled=!rows.length;
- if(!rows.length)list.append(el('p','empty',genre==='Favoriler'&&!favorites.size?'Kalbe dokunarak favorilerine şarkı ekleyebilirsin.':'Eşleşme bulunamadı. Başka bir şarkı veya sanatçı dene.'));
+ if(!rows.length)list.append(el('p','empty',genre==='Kayıtlı'&&!localLyrics.size?'Bir şarkı seçip Nakarat ekle ile kendi sözlerini kaydedebilirsin.':genre==='Favoriler'&&!favorites.size?'Kalbe dokunarak favorilerine şarkı ekleyebilirsin.':'Eşleşme bulunamadı. Başka bir şarkı veya sanatçı dene.'));
  for(const song of rows){
   const row=el('div','entry');row.style.setProperty('--tint',palette[song.genre]);
   const selected=currentSong?.id===song.id;
   if(selected)row.classList.add('selected');
   const pick=el('button','pick'),desc=el('span','desc'),name=el('strong','',song.name);
-  desc.append(name,el('small','',song.artist+' · '+song.genre),el('span','snippet',song.lyrics.replaceAll('\n',' / ')));
+  desc.append(name,el('small','',song.artist+' · '+song.genre+(localLyrics.has(song.id)?' · Kayıtlı':isLong(song)?' · Uzun':'')),el('span','snippet',lyricsOf(song).replaceAll('\n',' / ')));
   pick.append(cover(song),desc);
   if(selected){pick.setAttribute('aria-current','true');pick.append(el('span','check','✓'))}
   pick.onclick=()=>chooseSong(song);
@@ -852,18 +985,18 @@ function animate(ms){
 }
 const online=/^https?:$/.test(location.protocol);
 function pack(){
- const json=JSON.stringify({t:$('words').value.slice(0,400),n:notes,b:bpm,v:voice,r:beat,p:pattern,g:guided});
+ const json=JSON.stringify({id:currentSong?.id??null,t:$('words').value.slice(0,maxLetters),n:notes,b:bpm,v:voice,r:beat,p:pattern,g:guided});
  return btoa(Array.from(new TextEncoder().encode(json),b=>String.fromCharCode(b)).join('')).replaceAll('+','-').replaceAll('/','_').replaceAll('=','')
 }
 function unpack(encoded){
- if(!encoded||encoded.length>6000)return;
+ if(!encoded)return;if(encoded.length>18000){notify('Bağlantı çok uzun.');return}
  try{
   const x=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(encoded.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))));
-  if(typeof x.t!=='string'||x.t.length>400||!Array.isArray(x.n)||x.n.length>96||!x.n.every(n=>pitches.includes(n)))throw Error();
+  if(typeof x.t!=='string'||x.t.length>maxLetters||splitWords(x.t).length>maxParts||!Array.isArray(x.n)||x.n.length>maxParts||!x.n.every(n=>pitches.includes(n)))throw Error();
   if(Number.isInteger(x.b)&&x.b>=60&&x.b<=190)bpm=x.b;
   if([0,1,2].includes(x.v))voice=x.v;
   if(Array.isArray(x.p)&&x.p.length===3&&x.p.every(r=>Array.isArray(r)&&r.length===16&&r.every(n=>n===0||n===1)))pattern=x.p;
-  $('words').value=x.t;$('voice').selectedIndex=voice;notes=x.n;beat=x.r===true;chooseMode(x.g!==false)
+  boundSong=Number.isInteger(x.id)?catalog[x.id]||null:null; $('words').value=x.t;$('voice').selectedIndex=voice;notes=x.n;beat=x.r===true;chooseMode(x.g!==false)
  }catch{notify('Paylaşılan melodi açılamadı.')}
 }
 $('share').onclick=()=>{
@@ -875,7 +1008,7 @@ $('share').onclick=()=>{
 };
 $('dismiss').onclick=()=>$('sharing').close();
 async function copyLink(withSong){
- const url=location.origin+location.pathname+(withSong?'#s='+pack():'');
+ const url=location.origin+location.pathname+'?v=56'+(withSong?'#s='+pack():'');
  try{await navigator.clipboard.writeText(url);$('sharing').close();notify('Bağlantı kopyalandı.')}
  catch{$('shareText').hidden=false;$('shareText').value=url;$('shareText').select();$('shareHelp').textContent='Bağlantıyı seçip kopyalayabilirsin.'}
 }
@@ -884,7 +1017,7 @@ $('sendFile').onclick=()=>{
  const html=template.replace(/<meta name="hece-data" content="[^"]*">/,'<meta name="hece-data" content="'+pack()+'">');
  const a=document.createElement('a');const url=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));a.href=url;a.download='Hece-Canli.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);$('sharing').close()
 };
-$('words').value=words;
+boundSong=catalog[0];$('words').value=lyricsOf(boundSong);
 unpack(location.hash.startsWith('#s=')?location.hash.slice(3):document.querySelector('meta[name=hece-data]')?.content);
 makeDrums();readWords(false);requestAnimationFrame(animate);
 
