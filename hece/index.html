@@ -55,6 +55,34 @@ button,a{-webkit-tap-highlight-color:transparent}#letters button,.bottom button{
 @media(max-width:800px){.transport .track,.time,.volume,.tagline{display:none}header .wrap{gap:7px}#share{margin-left:auto}header button{height:36px;padding:0 10px}#screen{order:0}.stage #scene{height:clamp(170px,30svh,290px)}.stage .meters{padding:7px 14px}.stage .meters b{font-size:13px}.stage #scope{height:30px}.stage .edit{display:contents}.stage .live{order:1}.stage .lyrics{order:2}.transport .tabs{margin-right:0}.transport{gap:5px}.tabs button{font-size:13px;padding:0 9px}.live{padding:12px 14px}.live .top{display:none}.options{margin:0}#instruction{margin:8px 0;font-size:13px}#cue{margin-bottom:6px}#letters{gap:5px}.keyrow{gap:3px}.keyrow button{width:calc((100% - 33px)/12);height:39px;font-size:14px}.keyrow small{font-size:9px}.desktop{display:none}.bottom button{height:39px}.stage #head{padding-top:4px}.stage #screen{min-height:0}.stage .layout{gap:9px}#space{gap:9px}.stage .tempo{display:none}.stage .selector{margin-left:auto}.stage #play{flex:1;max-width:140px}.stage .screen-label{pointer-events:none}#record{font-size:13px}.stage .transport{flex-wrap:nowrap}body:not(.stage) .tempo{order:5}.transport{padding:9px 0}}
 @media(max-width:525px){#save{font-size:0;gap:0}#save .ic{width:18px}.options button{padding:0 8px;font-size:13px}#record{padding:0 9px}.stage .transport .tabs button{padding:0 7px;height:30px}.stage #play{font-size:14px;gap:5px;padding:0 4px}.stage #play svg{width:12px}.stage .selector select{font-size:13px;padding-left:6px;padding-right:19px}.stage .selector:after{right:9px}.stage .transport{gap:4px}.stage #loop{width:31px}.presets button{padding:0 7px;font-size:12px}.live{padding:11px 9px}.lyrics .row{flex-wrap:wrap}#record{white-space:nowrap}}
 @media(max-width:380px){.stage #loop{display:none}.keyrow small{display:none}.tabs button{padding:0 6px}.stage .selector{max-width:82px}.stage #play svg{display:none}#record{padding:0 5px}}
+#openSongs{background:#141b20;display:flex;text-align:left;align-items:center;gap:13px;width:100%;height:60px;border:1px solid #35414a;padding:0 15px;border-radius:12px;margin:15px 0 0}
+#openSongs:hover{border-color:#8da65f;background:#182126}#openSongs>.ic{width:25px;height:25px;color:var(--lime);flex:none}
+.songInfo{display:grid;gap:3px;min-width:0;flex:1}.songInfo strong,.songInfo small,.desc>*{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.songInfo strong{font-size:16px}.songInfo small{font-size:13px;font-weight:450;color:#aab9c3}
+#songTotal,#total{font:13px var(--mono);color:var(--muted)}
+.pickLabel{display:inline-flex;gap:8px;color:var(--lime);align-items:center;border-left:1px solid #3a4247;padding-left:14px;font-weight:650}
+.transport .track{display:none}.transport{padding:13px 0}.tempo{margin-left:0}
+@media(max-width:1060px){.tempo{margin-left:auto}}
+#songs{width:min(620px,95vw);max-height:90vh;max-height:91dvh;border-radius:18px;background:#11161b;padding:20px 20px 0;overflow:hidden;box-shadow:0 24px 100px #0009}
+#songs[open]{display:flex;flex-direction:column}#songs h2{font-size:21px}#closeSongs{width:34px;height:34px;font-size:18px}
+.finder{margin:15px 0 12px;gap:9px}.searchWrap{background:#080e12;border:1px solid #36414b;border-radius:8px;height:43px;display:flex;align-items:center;gap:9px;min-width:0;flex:1;padding:0 12px;color:#9aabb9}
+.searchWrap:focus-within{border-color:var(--lime)}.searchWrap .ic{flex:none}
+#searchSongs{border:none;outline:none;background:none;margin:0;min-width:0;height:100%;padding:0;color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif;flex:1;width:100%}
+#shuffleSongs{height:43px;background:#c0fa56;color:#1a230f;border:none}#shuffleSongs:hover{background:#d5ff8c}
+#genres{display:flex;gap:6px;flex-wrap:wrap;padding:0 0 14px}.genreBtn{height:31px;padding:0 11px;font-size:13px;border-radius:18px;font-weight:500;color:#c0c8d1}
+.genreBtn[aria-pressed=true]{background:#29351e;color:var(--lime);border-color:#708a46}
+#songList{overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#44505c transparent;scrollbar-width:thin;border-block:1px solid var(--edge);min-height:0;flex:1 1 auto}
+.entry{display:flex;align-items:center;gap:4px;border-bottom:1px solid #242c33;padding:1px 6px}.entry:last-child{border:0}.entry:hover{background:#191f25}.entry.selected{background:#1b251b}
+.entry button{border:none;background:none;padding:0;display:flex;height:auto;text-align:left}.pick{flex:1;min-width:0;justify-content:flex-start;gap:13px;min-height:81px}
+.cover{height:43px;width:43px;flex:none;display:flex;justify-content:center;align-items:center;gap:2px;border-radius:9px;background:color-mix(in srgb,var(--tint) 11%,#10151a);color:var(--tint)}
+.cover i{width:2px;border-radius:3px;background:currentColor}
+.desc{display:grid;min-width:0;gap:3px;flex:1}.desc strong{font-size:16px;font-weight:620}.desc small{font-size:13px;font-weight:500;color:var(--tint)}.snippet{font-size:13px;font-weight:400;color:#a4b0bb}
+.entry .heart{color:#94a2ad;font:25px Arial,sans-serif;width:39px;min-height:44px;justify-content:center}
+.entry .heart:hover,.entry .heart[aria-pressed=true]{color:#ff8eb3}.entry .heart[aria-pressed=true]{font-size:20px}.check{font-size:19px;color:var(--lime)}
+#songs .credit{font-size:12px;margin:12px auto;color:#a7b4be;text-align:center}.empty{padding:25px 10px;text-align:center}
+@media(max-width:800px){#openSongs{height:52px;margin-top:9px;gap:10px;padding:0 12px}#openSongs>.ic{width:21px}.songInfo strong{font-size:15px}.songInfo small{font-size:12px}.transport{padding:8px 0}.stage #scene{height:clamp(153px,26svh,255px)}}
+@media(max-width:550px){#songTotal{display:none}#songs{padding:13px 12px 0;max-height:94dvh}#songs h2{font-size:19px}.finder{margin:10px 0}.genreBtn{padding:0 10px}#genres{gap:5px;padding-bottom:10px}.entry{padding:0 3px}.cover{width:35px;height:37px}.pick{gap:10px;min-height:77px}.entry .heart{width:34px}#shuffleSongs{padding:0 10px;font-size:13px}#shuffleSongs .ic{display:none}.searchWrap{padding:0 8px;gap:6px}.searchWrap .ic{width:16px}#searchSongs::placeholder{font-size:13px}.pickLabel{gap:4px;padding-left:10px}}
+@media(max-height:490px){#songs{padding-top:6px}.finder{margin:5px 0}#songs .credit{display:none}#genres{padding-bottom:5px}#songList{min-height:66px}}
 </style>
 <body class="stage">
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
@@ -69,6 +97,11 @@ button,a{-webkit-tap-highlight-color:transparent}#letters button,.bottom button{
 <button id="share"><svg class="ic" viewBox="0 0 24 24"><path d="M8 9 16 5M8 15l8 4"/><circle cx="5" cy="12" r="3"/><circle cx="18" cy="4" r="3"/><circle cx="18" cy="20" r="3"/></svg>Paylaş</button>
 <button id="save" title="Düzenlenen şarkıyı WAV olarak indir"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>WAV indir</button></div></header>
 <main class="wrap">
+<button id="openSongs" aria-haspopup="dialog" aria-controls="songs">
+<svg class="ic" viewBox="0 0 24 24"><path d="M2 5h12M2 11h8M2 17h5M18 16V4l4 2"/><ellipse cx="14.5" cy="17.5" rx="3.5" ry="3"/></svg>
+<span class="songInfo"><strong id="currentSong">Benim Olsana</strong><small id="currentArtist">CRUSH · Batu Cengiz</small></span>
+<span id="songTotal"></span><span class="pickLabel">Şarkı seç<svg viewBox="0 0 24 24" class="ic"><path d="m6 9 6 6 6-6"/></svg></span>
+</button>
 <div class="transport row">
 <div class="tabs"><button id="perform" aria-pressed="true">Canlı</button><button id="studio" aria-pressed="false">Stüdyo</button></div>
 <button id="play"><svg width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M2 1L15 8 2 15Z"/></svg><span>Söyle</span></button>
@@ -132,7 +165,7 @@ button,a{-webkit-tap-highlight-color:transparent}#letters button,.bottom button{
 <div class="meters row"><div>NOTA<b id="note"></b></div><div>FREKANS<b id="hz"></b></div><div>HECE<b id="num"></b></div><canvas width="320" height="86" id="scope"></canvas></div>
 </section>
 <div class="edit">
-<section class="lyrics"><div class="row"><h2><label for="words">Şarkı sözleri</label></h2><span id="count"></span><button class="plain right" id="restore"><svg class="ic"><use href="#refresh"/></svg>Benim Olsana</button></div>
+<section class="lyrics"><div class="row"><h2><label for="words">Şarkı sözleri</label></h2><span id="count"></span><button class="plain right" id="restore"><svg class="ic"><use href="#refresh"/></svg><span id="restoreLabel">Yenile</span></button></div>
 <textarea id="words" maxlength="400" spellcheck="false" placeholder="Robotun söyleyeceği sözleri yaz…"></textarea>
 <div class="row presets">
 <button id="random">Rastgele söz</button>
@@ -155,6 +188,13 @@ button,a{-webkit-tap-highlight-color:transparent}#letters button,.bottom button{
 <section class="rhythm"><div class="row"><h2>Ritim</h2><button id="beat" aria-label="Ritim" aria-pressed="false" class="switch"></button><span class="hint right">16 adım</span></div><div id="drums"></div></section>
 </div></div>
 <section class="piano"><div class="row"><h2>Piyano</h2><span class="hint">Her tuş bir sonraki heceyi söyler</span></div><div id="keys"></div></section>
+<dialog id="songs" aria-labelledby="songHeading">
+<div class="row"><h2 id="songHeading">Şarkı listesi</h2><span id="total" aria-live="polite"></span><button class="plain right" id="closeSongs" aria-label="Listeyi kapat" autofocus>✕</button></div>
+<div class="row finder"><label class="searchWrap"><svg class="ic" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="searchSongs" type="search" aria-label="Şarkı, sanatçı veya söz ara" placeholder="Şarkı, sanatçı veya söz ara" autocomplete="off" spellcheck="false"></label>
+<button id="shuffleSongs" title="Listeden rastgele seç"><svg class="ic" viewBox="0 0 24 24"><path d="M3 5h2c6 0 8 14 14 14h2m-3-3 3 3-3 3M3 19h2c2 0 3-1 5-4m4-6c2-3 3-4 5-4h2m-3-3 3 3-3 3"/></svg>Rastgele</button></div>
+<div id="genres" role="group" aria-label="Türler"></div><div id="songList"></div>
+<p class="credit">Kısa sözler · HECE için hazırlanmış robot melodileri</p>
+</dialog>
 <dialog id="sharing"><div class="row"><h2>Arkadaşlarınla paylaş</h2><button id="dismiss" class="plain right" aria-label="Kapat">✕</button></div>
 <p id="shareHelp"></p><button id="copyApp">Uygulama linkini kopyala</button><button id="copySong">Sözlerim ve melodimle kopyala</button><input readonly id="shareText" hidden aria-label="Kopyalanacak bağlantı"><button id="sendFile">Uygulamayı dosya olarak indir</button></dialog>
 <div role="status" id="msg"></div>
@@ -268,8 +308,82 @@ const words="Telefonu kapattın\nBi’ kusur işlemedim de sen iyice abarttın\n
 const tune=[69,69,72,71,71,69,66, 64,67,67,69,67,66,64,64,67,69,67,66,64,66,64, 69,69,72,71,69,66,64];
 const when=[0,1.5,3,5,8,10,12, 16,18,20,22,24,26,28,30,32,34,36,38,40,42,44, 48,50,52,54,56,58,60,64];
 function gridFor(p){
- if(p.join(' ')==splitWords(words).join(' '))return when;
+ const song=songFor(p);
+ if(song?.id===0)return when;
+ if(song){
+  const grid=[0], ends=new Set();let n=0;
+  for(const line of song.lyrics.split('\n')){n+=splitWords(line).length;ends.add(n)}
+  p.forEach((s,i)=>{
+   const step=ends.has(i+1)?4:song.genre==='Rap'?[1.5,1.5,2,2][i%4]:2;
+   grid.push(grid[i]+step);
+  });
+  return grid;
+ }
  return Array.from({length:p.length+1},(_,i)=>2*i);
+}
+// Kısa bölümler için HECE'ye özel nota dizileri ve çalma hızları.
+const catalog=[
+ ['Benim Olsana','CRUSH · Batu Cengiz','Pop',140,'',words],
+ ['İllüzyon','CRUSH & Edis','Pop',122,'24567546432','İzlediğin tek şey yapacağım bir sonraki hamleyse'],
+ ['Napıyosun Mesela?','BLOK3','Rap',116,'4446553243242','Napıyosun mesela?\nKiminlesin ki şu an?'],
+ ['Rüya','Manifest','Pop',126,'4465765432','Rüyasında beni arıyormuş'],
+ ['Bir Derdim Var','mor ve ötesi','Rock',108,'2234454643221','Bir derdim var artık tutamam içimde'],
+ ['Aşkın Olayım','Simge','Pop',100,'2455675645432','İnsan yalnız doğar da yalnız ölmezmiş, n’aber?'],
+ ['Arasan Da','UZI','Rap',144,'222344322112342','Arasan da beni çok geç\nKaldı heveslerim kursağımda'],
+ ['Antidepresan','Mert Demir & Mabel Matiz','Pop',98,'7654556765422','Gitme burdan\nSen olmadan ben asla yaşayamam'],
+ ['Arıyo','Manifest','Pop',128,'5645645421','Ara aşkım gece ya da erken'],
+ ['Seni Dert Etmeler','Madrigal','Rock',101,'2344545654321','Bazen bana gelir gider seni dert etmeler'],
+ ['Kuzu Kuzu','Tarkan','Pop',110,'5576554244565432','İşte kuzu kuzu geldim\nDilediğince kapandım dizlerine'],
+ ['Felaket','Ezhel','Rap',118,'223466575432','Güneşi gülüşüne nasıl sığdırdın?'],
+ ['Sevmeyi Denemedin','BLOK3','Rap',125,'554434654321','Sana baktığımda zaman kısa sürerdi'],
+ ['Öyle Kolaysa','Mabel Matiz','Pop',112,'44567545432120','Öyle kolaysa gel başımdan kaldır at sevdanı'],
+ ['Ateşe Düştüm','Mert Demir','Pop',92,'2576542','Ah, ateşe düştüm bak'],
+ ['Bi’ Tek Ben Anlarım','KÖFN','Pop',117,'224456754542','Seni sorsunlar benden\nBi’ tek ben anlarım'],
+ ['Şımarık','Tarkan','Pop',115,'2466543245676544322','Takmış koluna elin adamını\nBeni orta yerimden çatlatıyor'],
+ ['Dudu','Tarkan','Pop',123,'45456755454321','Dudu dudu dilleri\nLıkır lıkır içmeli'],
+ ['Şıkıdım','Tarkan','Pop',132,'246654654','Oynama şıkıdım şıkıdım'],
+ ['Araba','Mustafa Sandal','Pop',121,'224454567542','Onun arabası var güzel mi güzel'],
+ ['Bangır Bangır','Gülşen','Pop',128,'55567642554532','Yanım çok kalabalık sesin gelmiyor bağır'],
+ ['Benden Bir Tane Daha Yok','Hande Yener','Pop',130,'446754542','Benden bir tane daha yok'],
+ ['Gülümse','Sezen Aksu','Pop',95,'245564542321','Gülümse, hadi gülümse\nBulutlar gitsin'],
+ ['Tükeneceğiz','Sezen Aksu','Pop',87,'6654544321','Ne böyle senle ne de sensiz'],
+ ['Yaz Yaz Yaz','Ajda Pekkan','Pop',124,'77765452','Yaz yaz yaz bir kenara yaz'],
+ ['Zalim','Yalın','Pop',106,'4456756434210','Zalim oyunbozan, sen de bu büyü de yalan'],
+ ['Affetmem','BLOK3','Rap',119,'2332454312122','Eğer ben seni affetsem\nGözyaşlarım affetmez'],
+ ['Holocaust','Ceza','Rap',166,'22243232224532','Koyduğum nokta belki son, ben bunu bilemem'],
+ ['Fark Var','Ceza','Rap',151,'44222243212234','Fark var benimle senin aranda kocaman bir'],
+ ['Geceler','Ezhel','Rap',120,'432432654','Geceler geceler geceler'],
+ ['Havhavhav','Lvbel C5','Rap',142,'22552244','Hav hav hav hav hav'],
+ ['Seni Kendime Sakladım','Duman','Rock',105,'2244543244554322','Seni kendime sakladım\nHepsini ben hesapladım'],
+ ['Her Şeyi Yak','Duman','Rock',99,'254654567542','Beni yak kendini yak her şeyi yak'],
+ ['Bir Kadın Çizeceksin','maNga','Rock',122,'244565432245676542','Bir kadın çizeceksin\nOnun gibi bırakıp gitmeyecek'],
+ ['Sil Baştan','Şebnem Ferah','Rock',93,'24675456432','Sil baştan başlamak gerek bazen'],
+ ['Değmesin Ellerimiz','Model','Rock',97,'5676554565432','Değmesin ellerimiz\nBuluşmasın bu gözler'],
+ ['Paramparça','Teoman','Rock',113,'22244545432','Saatim yok tam olarak bilemem'],
+ ['Dünyadan Uzak','Pinhâni','Rock',89,'6545465421','Gel vazgeçelim hiç zorlamadan'],
+ ['Domates Biber Patlıcan','Barış Manço','Rock',116,'224554424456765432','Domates biber patlıcan\nBir anda bütün dünyam karardı'],
+ ['Arkadaşım Eşek','Barış Manço','Rock',108,'224454546543','Kaç yıl oldu saymadım köyden göçeli'],
+ ['Batsın Bu Dünya','Orhan Gencebay','Arabesk',84,'7654256432','Batsın bu dünya, bitsin bu rüya'],
+ ['Mavi Mavi','İbrahim Tatlıses','Arabesk',112,'45456757654542','Mavi mavi masmavi\nGözleri boncuk mavi'],
+ ['Aramam','İbrahim Tatlıses','Arabesk',97,'65454321','Aramam sormam bir daha'],
+ ['Sen Affetsen Ben Affetmem','Bergen','Arabesk',90,'65675432','Sen affetsen ben affetmem'],
+ ['Bana Sor','Ferdi Tayfur','Arabesk',86,'44567654543421','Uykusuz gecelerin sabahını bana sor'],
+ ['Ankara’nın Bağları','Ankara','Türkü',139,'445454324454321','Ankara’nın bağları da\nBüklüm büklüm yolları'],
+ ['Üsküdar’a Gider İken','İstanbul','Türkü',114,'245464324654321','Üsküdar’a gider iken aldı da bir yağmur'],
+ ['Çökertme','Bodrum','Türkü',111,'4567654543232121','Çökertmeden çıktım da Halilim\nAman başım selamet'],
+ ['Çanakkale Türküsü','Geleneksel','Türkü',84,'2244565432144545654321','Çanakkale içinde aynalı çarşı\nAna ben gidiyom düşmana karşı'],
+ ['Gesi Bağları','Kayseri','Türkü',88,'456754543214465454321','Gesi bağlarında dolanıyorum\nYitirdim yarimi aman aranıyorum'],
+ ['Kara Tren','Türk halk müziği','Türkü',91,'55465434321','Kara tren gecikir belki hiç gelmez'],
+ ['Fidayda','Ankara','Türkü',142,'4542455454265432','Fidayda da Ankaralım fidayda\nBeş yüz altın yedirdim bir ayda'],
+ ['Yemen Türküsü','Geleneksel','Türkü',82,'24565454321','Havada bulut yok bu ne dumandır'],
+ ['Çayeli’nden Öteye','Karadeniz','Türkü',150,'45656454565432','Çayeli’nden öteye gidelum yali yali'],
+ ['İzmir’in Kavakları','Ege','Türkü',105,'24545654543210','İzmir’in kavakları\nDökülür yaprakları']
+].map(([name,artist,genre,tempo,sequence,lyrics],id)=>({id,name,artist,genre,tempo,sequence,lyrics,signature:splitWords(lyrics).join(' ')}));
+const byLyrics=new Map(catalog.map(s=>[s.signature,s]));
+function songFor(p){return byLyrics.get(p.join(' '))}
+function defaultNote(song,i){
+ if(!song?.sequence)return tune[i%tune.length];
+ return pitches[+song.sequence[i%song.sequence.length]];
 }
 
 </script><script>
@@ -385,10 +499,9 @@ function readWords(reset=true){
  const next=splitWords($('words').value);
  if(next.length>96)notify('İlk 96 hece çalınacak.');
  parts=next.slice(0,96);grid=gridFor(parts);
- const preset=grid===when;
- $('title').textContent=preset?'Benim Olsana':'Benim melodim';
- $('artist').textContent=preset?'CRUSH · Batu Cengiz':'Özel vokal';
- notes=parts.map((s,i)=>!reset&&notes[i]!=null?notes[i]:tune[i%tune.length]);
+ const preset=songFor(parts);
+ updateTitle();
+ notes=parts.map((s,i)=>!reset&&notes[i]!=null?notes[i]:defaultNote(preset,i));
  buildCue();drawRoll();focusNote(0,notes[0],true);sync()
 }
 function makeDrums(){
@@ -567,7 +680,7 @@ keyNames.forEach((key,j)=>{
 function press(n){if(!parts.length)return;solo(index,n);index=(index+1)%parts.length}
 const isStage=()=>document.body.classList.contains('stage');
 function onKey(e){
- if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target.isContentEditable||$('sharing').open||e.target.matches('textarea,input:not([type=range]),audio'))return;
+ if(libraryDialog.open||e.ctrlKey||e.metaKey||e.altKey||e.isComposing||e.target.isContentEditable||$('sharing').open||e.target.matches('textarea,input:not([type=range]),audio'))return;
  if(e.target.matches('select'))return;
  if(e.code==='Escape'){if(recording)finishTake();resetPosition();return}
  if(isStage()){
@@ -591,8 +704,103 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()})
 makeKeyboard();chooseMode(true);
 $('words').oninput=()=>readWords(false);
 $('play').onclick=sing;
-$('restore').onclick=()=>{$('words').value=words;bpm=140;voice=0;$('voice').selectedIndex=0;beat=false;readWords();notify('Benim Olsana yüklendi')};
-$('reset').onclick=()=>{readWords();notify('Melodi sıfırlandı')};
+const libraryDialog=$('songs'),genreNames=['Tümü','Favoriler',...new Set(catalog.map(s=>s.genre))];
+const palette={Pop:'#c0fa56',Rap:'#ff9e74',Rock:'#78dcf2',Arabesk:'#f794be','Türkü':'#c9a4ff'};
+const fold=s=>s.toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'');
+let favorites=new Set(),genre='Tümü',currentSong=null;
+try{const ids=JSON.parse(localStorage.getItem('hece:favs:v1')||'[]');if(Array.isArray(ids))favorites=new Set(ids.filter(id=>catalog[id]?.id===id))}catch{}
+function updateTitle(){
+ currentSong=songFor(parts);
+ $('title').textContent=currentSong?.name||'Benim melodim';
+ $('artist').textContent=currentSong?.artist||'Özel vokal';
+ $('currentSong').textContent=currentSong?.name||'Benim melodim';
+ $('currentArtist').textContent=currentSong?.artist||'Özel vokal';
+ $('songTotal').textContent=catalog.length+' şarkı';
+ $('restore').title=currentSong?'Bu şarkıyı baştan yükle':'Benim Olsana’yı yükle';
+ $('restoreLabel').textContent=currentSong?'Yenile':'Benim Olsana';
+}
+function chooseSong(song){
+ if(!song)return;
+ if(recording)finishTake();
+ $('audio').pause();stop();
+ $('words').value=song.lyrics;bpm=song.tempo;
+ chooseMode(true);readWords();resetPosition();
+ if(libraryDialog.open)libraryDialog.close();
+ $('words').blur();$('openSongs').blur();
+ notify(song.name+' yüklendi');
+}
+function matches(){
+ const q=fold($('searchSongs').value);
+ return catalog.filter(s=>(genre==='Tümü'||(genre==='Favoriler'?favorites.has(s.id):s.genre===genre))&&
+ (!q||[s.name,s.artist,s.lyrics,s.genre,s.name+s.artist,s.artist+s.name].some(x=>fold(x).includes(q))));
+}
+function el(tag,cls,txt){
+ const node=document.createElement(tag);node.className=cls;
+ if(txt!=null)node.textContent=txt;return node;
+}
+function cover(s){
+ const art=el('span','cover');
+ art.setAttribute('aria-hidden','true');
+ for(let i=0;i<7;i++){
+  const bar=el('i','');bar.style.height=(4+(s.name.charCodeAt(i%s.name.length)*13+19*i+s.id)%20)+'px';art.append(bar)
+ }
+ return art;
+}
+function favoriteButton(b,s){
+ const f=favorites.has(s.id);
+ b.setAttribute('aria-pressed',String(f));
+ b.textContent=f?'♥':'♡';b.title=f?'Favorilerden çıkar':'Favorilere ekle';
+ b.setAttribute('aria-label',s.name+' · '+b.title);
+}
+function renderList(reset=true){
+ const list=$('songList'),rows=matches(),y=reset?0:list.scrollTop;
+ list.replaceChildren();
+ $('total').textContent=rows.length+' / '+catalog.length;
+ $('shuffleSongs').disabled=!rows.length;
+ if(!rows.length)list.append(el('p','empty',genre==='Favoriler'&&!favorites.size?'Kalbe dokunarak favorilerine şarkı ekleyebilirsin.':'Eşleşme bulunamadı. Başka bir şarkı veya sanatçı dene.'));
+ for(const song of rows){
+  const row=el('div','entry');row.style.setProperty('--tint',palette[song.genre]);
+  const selected=currentSong?.id===song.id;
+  if(selected)row.classList.add('selected');
+  const pick=el('button','pick'),desc=el('span','desc'),name=el('strong','',song.name);
+  desc.append(name,el('small','',song.artist+' · '+song.genre),el('span','snippet',song.lyrics.replaceAll('\n',' / ')));
+  pick.append(cover(song),desc);
+  if(selected){pick.setAttribute('aria-current','true');pick.append(el('span','check','✓'))}
+  pick.onclick=()=>chooseSong(song);
+  const fav=el('button','heart');favoriteButton(fav,song);
+  fav.onclick=()=>{
+   if(favorites.has(song.id))favorites.delete(song.id);else favorites.add(song.id);
+   try{localStorage.setItem('hece:favs:v1',JSON.stringify([...favorites]))}catch{}
+   if(genre==='Favoriler')renderList(false);else favoriteButton(fav,song);
+  };
+  row.append(pick,fav);list.append(row)
+ }
+ list.scrollTop=y;
+}
+function setGenre(g){
+ genre=g;
+ for(const b of $('genres').children)b.setAttribute('aria-pressed',String(b.textContent===g));
+ renderList();
+}
+for(const g of genreNames){
+ const b=el('button','genreBtn',g);
+ b.onclick=()=>setGenre(g);$('genres').append(b)
+}
+function openLibrary(){
+ if(held)stop();
+ $('searchSongs').value='';setGenre('Tümü');libraryDialog.showModal();
+ $('closeSongs').focus({preventScroll:true});
+}
+$('openSongs').onclick=openLibrary;
+$('closeSongs').onclick=()=>libraryDialog.close();
+$('searchSongs').oninput=()=>renderList();
+$('searchSongs').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();chooseSong(matches()[0])}};
+$('shuffleSongs').onclick=()=>{
+ const rows=matches(),pool=rows.length>1?rows.filter(s=>s.id!==currentSong?.id):rows;
+ chooseSong(pool[Math.floor(Math.random()*pool.length)]);
+};
+$('restore').onclick=()=>chooseSong(currentSong||catalog[0]);
+$('reset').onclick=()=>{if(currentSong)bpm=currentSong.tempo;readWords();notify('Melodi sıfırlandı')};
 $('voice').onchange=()=>{$('voice').blur();voice=$('voice').selectedIndex;remix()};
 $('volume').oninput=()=>{if(gain)gain.gain.setTargetAtTime(+$('volume').value/100,ctx.currentTime,.02)};
 $('loop').onclick=()=>{loop=!loop;if(playing)source.loop=loop;sync()};
@@ -601,7 +809,7 @@ $('minus').onclick=()=>{bpm=Math.max(60,bpm-5);remix()};
 $('plus').onclick=()=>{bpm=Math.min(190,bpm+5);remix()};
 $('save').onclick=()=>{
  const url=URL.createObjectURL(wav(track()));const link=document.createElement('a');link.href=url;
- link.download=grid===when?'Benim-Olsana-Robot.wav':'Hece-Vokal.wav';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)
+ link.download=(currentSong?currentSong.name.replace(/[^a-zA-Z0-9çÇüÜğĞıİşŞöÖ]+/g,'-'):'Hece')+'-Vokal.wav';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)
 };
 const scope=$('scope').getContext('2d');let jaw=0;
 function animate(ms){
