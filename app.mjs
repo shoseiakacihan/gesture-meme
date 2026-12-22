@@ -1,4 +1,4 @@
-import {stickers, PoseTracker, handPose, hasTongueColor} from './poses.mjs?v=1.6';
+import {stickers, PoseTracker, handPose, hasTongueColor} from './poses.mjs?v=1.7';
 import {animations} from './animations.mjs';
 import {TrackingBudget} from './tracking-budget.mjs';
 import {fitPreview, openCamera} from './camera-preview.mjs';
@@ -279,6 +279,7 @@ function inferFrame(kind, now) {
   const width = camera.videoWidth, height = camera.videoHeight;
   const points = result => result.map(p => ({x: (mirrored ? 1-p.x : p.x)*width, y: p.y*height}));
   let input;
+  let freshHands = false;
   try {
     input = trackingInput(kind, now, width, height);
     if (kind === 'face') {
@@ -286,6 +287,7 @@ function inferFrame(kind, now) {
       trackedFace = rawFace ? points(rawFace) : null;
     } else {
       hands = models.hands.detectForVideo(input, now).landmarks.map(p => handPose(points(p)));
+      freshHands = true;
     }
   } catch (error) {
     if (input === camera) throw error;
@@ -297,7 +299,7 @@ function inferFrame(kind, now) {
     catch { tongue = false; } // A failed color sample should never stop the face and hand models.
   }
   budget.record(kind, now, performance.now() - started);
-  select(tracker.update(trackedFace, hands, now, tongue));
+  select(tracker.update(trackedFace, hands, now, tongue, freshHands));
   const status = `Face ${trackedFace ? 1 : 0} · Hands ${hands.length}`;
   if (count.textContent !== status) count.textContent = status;
   if (kind === 'face') {

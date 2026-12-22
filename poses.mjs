@@ -66,6 +66,24 @@ function combinedHandGesture(hands, mouth, span) {
   return null;
 }
 
+function scratchPosition(face, hands) {
+  if (!face || hands.length !== 1) return null;
+  const [hand] = hands;
+  if (hand.open || !hand.fingertips) return null;
+  const top = face[10], left = face[33], right = face[263];
+  const span = dist(left, right);
+  if (span < 1 || hand.size < .18 * span) return null;
+  const direction = right.x < left.x ? -1 : 1;
+  const axisX = direction * (right.x - left.x) / span;
+  const axisY = direction * (right.y - left.y) / span;
+  const tips = mid(hand.fingertips[1], hand.fingertips[2]);
+  const dx = (tips.x - top.x) / span;
+  const dy = (tips.y - top.y) / span;
+  const x = dx * axisX + dy * axisY;
+  const y = dy * axisX - dx * axisY;
+  return Math.abs(x) <= .85 && y >= -.75 && y <= .3 ? [x, y] : null;
+}
+
 export function hasTongueColor(data, width, height) {
   let pink = 0, center = 0, dark = 0, sides = 0;
   for (let y = 0; y < height; y++) {
@@ -91,18 +109,59 @@ export class PoseTracker {
     this.changedAt = -Infinity;
     this.sadSince = null;
     this.blueUntil = 0;
+    this.scratchMotion = null;
+    this.scratchUntil = -Infinity;
   }
 
   constructor() { this.reset(); }
 
-  update(face, hands, now, tongue = false) {
-    const wanted = this.detect(face, hands, now, tongue);
+  update(face, hands, now, tongue = false, freshHands = true) {
+    if (freshHands) this.trackScratch(face, hands, now);
+    const wanted = now < this.scratchUntil ? 'tenor_hamster' : this.detect(face, hands, now, tongue);
     if (wanted !== this.candidate) {
       this.candidate = wanted;
       this.changedAt = now;
     }
     if (now - this.changedAt >= (wanted === 'smile' ? 230 : 130)) this.pose = wanted;
     return this.pose;
+  }
+
+  trackScratch(face, hands, now) {
+    const position = scratchPosition(face, hands);
+    if (!position) {
+      if (face && hands.length) this.scratchMotion = null;
+      return;
+    }
+
+    const motion = this.scratchMotion;
+    if (!motion || now - motion.lastSeen > 420 || now - motion.started > 1300) {
+      this.scratchMotion = {
+        started: now,
+        lastSeen: now,
+        axes: position.map(value => ({extreme: value, direction: 0})),
+      };
+      return;
+    }
+    motion.lastSeen = now;
+
+    // A scratch needs movement away from a starting point and back toward it.
+    const minimumTravel = .065;
+    for (const [i, axis] of motion.axes.entries()) {
+      const value = position[i];
+      const delta = value - axis.extreme;
+      if (!axis.direction) {
+        if (Math.abs(delta) >= minimumTravel) {
+          axis.direction = Math.sign(delta);
+          axis.extreme = value;
+        }
+      } else if (delta * axis.direction > 0) {
+        axis.extreme = value;
+      } else if (delta * axis.direction <= -minimumTravel) {
+        axis.direction = -axis.direction;
+        axis.extreme = value;
+        this.scratchUntil = now + 850;
+      }
+    }
   }
 
   detect(p, hands, now, tongue = false) {
